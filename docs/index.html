@@ -202,8 +202,8 @@
     /* DESKTOP NAV + MOBILE BOTTOM NAV */
     .nav-bar {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
       background: var(--bg-elev);
       border: 1.5px solid var(--border);
       border-radius: var(--radius);
@@ -918,6 +918,26 @@
       opacity: 1;
     }
 
+    .alarm-ring-banner {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      width: calc(100% - 32px);
+      max-width: 540px;
+      background: var(--urgent-bg);
+      border: 3px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .alarm-ring-banner.ringing { display: flex; }
+
     /* MOBILE BOTTOM NAV */
     @media (max-width: 640px) {
       .hero-headline { font-size: 1.38rem; }
@@ -961,6 +981,7 @@
       <button class="nav-btn" data-tab="meds" onclick="switchTab('meds')">Meds &amp; BP</button>
       <button class="nav-btn" data-tab="schedule" onclick="switchTab('schedule')">Schedule</button>
       <button class="nav-btn" data-tab="bills" onclick="switchTab('bills')">Bills</button>
+      <button class="nav-btn" data-tab="alarms" onclick="switchTab('alarms')">Alarms</button>
     </nav>
 
     <!-- ===================== TODAY TAB ===================== -->
@@ -1197,7 +1218,68 @@
         <div id="bills-container" class="block-list"></div>
       </div>
     </section>
+
+    <!-- ===================== ALARMS TAB ===================== -->
+    <section id="tab-alarms" class="tab-panel hidden">
+      <div class="section" style="border-color: var(--gold);">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Alarms &amp; Custom ElevenLabs Voice Clips</h2>
+            <p class="card-body">Set military-time alarms and upload your own <strong>ElevenLabs MP3 / WAV</strong> audio to any alarm. Audio stays 100% private on this device. <em>(Rings while this tab is open — ideal on your computer.)</em></p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-surface btn-sm" id="notif-btn" onclick="enableBrowserNotifications()">Enable Alerts</button>
+            <button class="btn btn-gold btn-sm" onclick="openAlarmModal()">+ Add Alarm</button>
+          </div>
+        </div>
+        <div id="alarms-container" class="block-list"></div>
+      </div>
+    </section>
   </main>
+
+  <!-- ACTIVE RINGING ALARM BANNER -->
+  <div id="alarm-ring-banner" class="alarm-ring-banner" role="alertdialog" aria-live="assertive">
+    <div class="card-kicker" style="color:var(--gold);">ALARM RINGING</div>
+    <div id="ring-title" style="font-size:1.35rem; font-weight:900;">Alarm</div>
+    <div id="ring-time" style="font-size:0.95rem; color:var(--text-muted); font-weight:700;"></div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <button class="btn btn-gold" onclick="dismissRingingAlarm()">Dismiss</button>
+      <button class="btn btn-surface" onclick="snoozeRingingAlarm()">Snooze 5 Min</button>
+    </div>
+  </div>
+
+  <!-- ALARM EDIT MODAL -->
+  <div id="alarm-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="section-title" id="alarm-modal-title">Add Alarm</h3>
+        <button class="btn btn-surface btn-sm" onclick="closeModal('alarm-modal')">Close</button>
+      </div>
+      <input type="hidden" id="am-id" />
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-field">
+          <label>Time (24-hr Military)</label>
+          <input type="time" id="am-time" value="16:15" />
+        </div>
+        <div class="form-field">
+          <label>When to Ring</label>
+          <select id="am-days">
+            <option value="all">Every Day</option>
+            <option value="work">Work Nights Only</option>
+            <option value="off">Off Days Only</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Alarm Label</label>
+        <input type="text" id="am-label" placeholder="e.g. Pack Gym Bag + Lock + Meds" />
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button class="btn btn-coral btn-sm" id="am-del-btn" onclick="deleteAlarm()">Delete</button>
+        <button class="btn btn-gold" onclick="saveAlarm()">Save Alarm</button>
+      </div>
+    </div>
+  </div>
 
   <!-- POLAR BEAR CELEBRATION TOAST -->
   <div id="bear-toast" class="bear-toast" aria-live="polite">
@@ -1462,6 +1544,12 @@
     const DEFAULT_MEDS = [];
     const DEFAULT_CARDS = [];
     const DEFAULT_BILLS = [];
+    const DEFAULT_ALARMS = [
+      { id: 'a1', time: '07:15', label: 'Morning Meds & Blood Pressure Check', days: 'all', enabled: true, audioName: '' },
+      { id: 'a2', time: '16:15', label: 'Pack Gym Bag (Light + LOCK) & Before-Work Meds', days: 'work', enabled: true, audioName: '' },
+      { id: 'a3', time: '16:50', label: 'Leave for Night Train (Check Weather Walk)', days: 'work', enabled: true, audioName: '' },
+      { id: 'a4', time: '22:00', label: 'Before-Sleep Meds & Blood Pressure Check', days: 'off', enabled: true, audioName: '' }
+    ];
 
     const BAG_ITEMS = [
       { id: 'bag_lock', label: 'LOCK (Must bring!)', highlight: true },
@@ -1539,6 +1627,7 @@
         meds: JSON.parse(JSON.stringify(DEFAULT_MEDS)),
         bills: JSON.parse(JSON.stringify(DEFAULT_BILLS)),
         cards: JSON.parse(JSON.stringify(DEFAULT_CARDS)),
+        alarms: JSON.parse(JSON.stringify(DEFAULT_ALARMS)),
         creditScore: 'Goal',
         creditGoal: '700',
         bpLogs: [],
@@ -2492,6 +2581,277 @@
       renderMeds();
       renderCalendar();
       renderBills();
+      renderAlarms();
+    }
+
+    // ===================== ALARMS & ELEVENLABS AUDIO (INDEXEDDB) =====================
+    const AUDIO_DB_NAME = 'masterplan_audio_db';
+    const AUDIO_STORE = 'clips';
+    let activeAudioEl = null;
+    let activeChimeInterval = null;
+    let currentRingingAlarm = null;
+    let lastTriggeredMinute = {};
+    let snoozedAlarms = []; // { alarm, triggerAtMs }
+
+    function openAudioDB() {
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(AUDIO_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          if (!req.result.objectStoreNames.contains(AUDIO_STORE)) {
+            req.result.createObjectStore(AUDIO_STORE);
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function saveAudioClip(alarmId, blob) {
+      const db = await openAudioDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(AUDIO_STORE, 'readwrite');
+        tx.objectStore(AUDIO_STORE).put(blob, alarmId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getAudioClip(alarmId) {
+      const db = await openAudioDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(AUDIO_STORE, 'readonly');
+        const req = tx.objectStore(AUDIO_STORE).get(alarmId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function removeAudioClip(alarmId) {
+      const db = await openAudioDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(AUDIO_STORE, 'readwrite');
+        tx.objectStore(AUDIO_STORE).delete(alarmId);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function playFallbackChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.22, ctx.currentTime + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.46);
+        });
+      } catch (e) {}
+    }
+
+    function stopAlarmSound() {
+      if (activeAudioEl) {
+        activeAudioEl.pause();
+        activeAudioEl.currentTime = 0;
+        activeAudioEl = null;
+      }
+      if (activeChimeInterval) {
+        clearInterval(activeChimeInterval);
+        activeChimeInterval = null;
+      }
+    }
+
+    async function playAlarmAudio(alarmId, loop = false) {
+      stopAlarmSound();
+      try {
+        const blob = await getAudioClip(alarmId);
+        if (blob) {
+          const url = URL.createObjectURL(blob);
+          activeAudioEl = new Audio(url);
+          activeAudioEl.loop = loop;
+          activeAudioEl.play().catch(() => playFallbackChime());
+          return;
+        }
+      } catch (e) {}
+      playFallbackChime();
+      if (loop) {
+        activeChimeInterval = setInterval(playFallbackChime, 2600);
+      }
+    }
+
+    function renderAlarms() {
+      const el = document.getElementById('alarms-container');
+      if (!el) return;
+      if (!state.alarms || state.alarms.length === 0) {
+        el.innerHTML = '<div class="card-body">No alarms yet. Tap + Add Alarm above.</div>';
+        return;
+      }
+      const dayLabels = { all: 'Every Day', work: 'Work Nights Only', off: 'Off Days Only' };
+      el.innerHTML = state.alarms.map(a => `
+        <div class="bill-item ${a.enabled ? '' : 'paid'}">
+          <div style="display:flex; align-items:flex-start; gap:12px; flex:1; min-width:220px;">
+            <button class="check-box ${a.enabled ? 'checked' : ''}" onclick="toggleAlarmEnabled('${a.id}')" title="Enable/Disable">${a.enabled ? '✓' : ''}</button>
+            <div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-size:1.25rem; color:var(--gold); font-variant-numeric:tabular-nums;">${escapeHtml(a.time)}</strong>
+                <strong style="font-size:1.02rem;">${escapeHtml(a.label)}</strong>
+              </div>
+              <div style="font-size:0.84rem; color:var(--text-muted); margin-top:2px;">
+                ${dayLabels[a.days] || 'Every Day'} &bull; Sound: <strong style="color:var(--green);">${a.audioName ? escapeHtml(a.audioName) : 'Built-in Chime'}</strong>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+            <label class="btn btn-gold btn-sm" style="cursor:pointer;">
+              Upload MP3/WAV
+              <input type="file" accept="audio/*" style="display:none;" onchange="handleAudioUpload('${a.id}', this)" />
+            </label>
+            ${a.audioName ? `<button class="btn btn-coral btn-sm" onclick="clearAlarmAudio('${a.id}')">Remove Audio</button>` : ''}
+            <button class="btn btn-blue btn-sm" onclick="playAlarmAudio('${a.id}', false)">Test</button>
+            <button class="btn btn-surface btn-sm" onclick="openAlarmModal('${a.id}')">Edit</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function handleAudioUpload(alarmId, inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+      try {
+        await saveAudioClip(alarmId, file);
+        const a = state.alarms.find(x => x.id === alarmId);
+        if (a) a.audioName = file.name;
+        saveState();
+        renderAlarms();
+        playAlarmAudio(alarmId, false);
+      } catch (e) {
+        alert('Could not save audio file on this device.');
+      }
+      inputEl.value = '';
+    }
+
+    async function clearAlarmAudio(alarmId) {
+      await removeAudioClip(alarmId);
+      const a = state.alarms.find(x => x.id === alarmId);
+      if (a) a.audioName = '';
+      saveState();
+      renderAlarms();
+    }
+
+    function toggleAlarmEnabled(id) {
+      const a = state.alarms.find(x => x.id === id);
+      if (a) a.enabled = !a.enabled;
+      saveState();
+      renderAlarms();
+    }
+
+    function openAlarmModal(id = null) {
+      const a = id ? state.alarms.find(x => x.id === id) : null;
+      document.getElementById('alarm-modal-title').textContent = a ? 'Edit Alarm' : 'Add Alarm';
+      document.getElementById('am-id').value = a ? a.id : '';
+      document.getElementById('am-time').value = a ? a.time : '16:15';
+      document.getElementById('am-days').value = a ? a.days : 'all';
+      document.getElementById('am-label').value = a ? a.label : '';
+      document.getElementById('am-del-btn').classList.toggle('hidden', !a);
+      document.getElementById('alarm-modal').classList.add('open');
+    }
+
+    function saveAlarm() {
+      const id = document.getElementById('am-id').value;
+      const time = document.getElementById('am-time').value || '08:00';
+      const days = document.getElementById('am-days').value;
+      const label = document.getElementById('am-label').value.trim() || 'Reminder Alarm';
+      if (!state.alarms) state.alarms = [];
+      if (id) {
+        const a = state.alarms.find(x => x.id === id);
+        if (a) Object.assign(a, { time, days, label });
+      } else {
+        state.alarms.push({ id: 'a_' + Date.now(), time, days, label, enabled: true, audioName: '' });
+      }
+      state.alarms.sort((x, y) => x.time.localeCompare(y.time));
+      saveState();
+      closeModal('alarm-modal');
+      renderAlarms();
+    }
+
+    async function deleteAlarm() {
+      const id = document.getElementById('am-id').value;
+      await removeAudioClip(id).catch(() => {});
+      state.alarms = (state.alarms || []).filter(x => x.id !== id);
+      saveState();
+      closeModal('alarm-modal');
+      renderAlarms();
+    }
+
+    function enableBrowserNotifications() {
+      if (!('Notification' in window)) {
+        alert('Browser notifications are not supported here, but in-app alarms still work!');
+        return;
+      }
+      Notification.requestPermission().then(perm => {
+        const btn = document.getElementById('notif-btn');
+        if (btn) btn.textContent = perm === 'granted' ? '✓ Alerts On' : 'Alerts Blocked';
+      });
+    }
+
+    function triggerAlarm(alarm) {
+      currentRingingAlarm = alarm;
+      document.getElementById('ring-title').textContent = alarm.label;
+      document.getElementById('ring-time').textContent = `Time: ${alarm.time}` + (alarm.audioName ? ` • Playing: ${alarm.audioName}` : '');
+      document.getElementById('alarm-ring-banner').classList.add('ringing');
+      playAlarmAudio(alarm.id, true);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Masterplan Alarm: ' + alarm.time, { body: alarm.label });
+      }
+    }
+
+    function dismissRingingAlarm() {
+      stopAlarmSound();
+      currentRingingAlarm = null;
+      document.getElementById('alarm-ring-banner').classList.remove('ringing');
+    }
+
+    function snoozeRingingAlarm() {
+      if (currentRingingAlarm) {
+        snoozedAlarms.push({ alarm: currentRingingAlarm, triggerAtMs: Date.now() + 5 * 60 * 1000 });
+      }
+      dismissRingingAlarm();
+    }
+
+    function checkAlarmsTick() {
+      const now = new Date();
+      const hhmm = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', hour12: false });
+      const todayStr = getLocalDateStr(now);
+      const isWorkToday = state.workDates.includes(todayStr);
+
+      // Check snoozed alarms
+      for (let i = snoozedAlarms.length - 1; i >= 0; i--) {
+        if (Date.now() >= snoozedAlarms[i].triggerAtMs) {
+          const item = snoozedAlarms.splice(i, 1)[0];
+          triggerAlarm(item.alarm);
+          return;
+        }
+      }
+
+      // Check scheduled alarms
+      for (const a of (state.alarms || [])) {
+        if (!a.enabled) continue;
+        if (a.time !== hhmm) continue;
+        if (a.days === 'work' && !isWorkToday) continue;
+        if (a.days === 'off' && isWorkToday) continue;
+        const key = `${todayStr}_${a.id}_${hhmm}`;
+        if (lastTriggeredMinute[key]) continue;
+        lastTriggeredMinute[key] = true;
+        triggerAlarm(a);
+        break;
+      }
     }
 
     // POLAR BEAR SVG & REWARDS
@@ -2735,6 +3095,7 @@
     initSnow();
     updateClock();
     setInterval(updateClock, 15000);
+    setInterval(checkAlarmsTick, 5000);
     renderAll();
     fetchWeather();
   </script>
