@@ -1,0 +1,2742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Masterplan" />
+  <meta name="theme-color" content="#0B1F17" />
+  <title>DAILY MASTERPLAN — Command Center</title>
+  <style>
+    :root, [data-theme="christmas"] {
+      --bg: #0B1F17;
+      --bg-elev: #112A20;
+      --surface: #18392C;
+      --surface-2: #214B3A;
+      --border: #2F6952;
+      --topbar-bg: rgba(11, 31, 23, 0.96);
+      --hero-bg: linear-gradient(135deg, #2A1216 0%, #112A20 100%);
+      --urgent-bg: #2E1318;
+      --work-bg: #32161B;
+      --text: #FFFDF9;
+      --text-muted: #B8D8C9;
+      --gold: #FFD166;
+      --gold-dark: #1E1300;
+      --coral: #E63946;
+      --green: #38D996;
+      --blue: #7DD3FC;
+      --purple: #F4A261;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="volt"] {
+      --bg: #0D0E10;
+      --bg-elev: #15171A;
+      --surface: #1D2025;
+      --surface-2: #262A31;
+      --border: #343A44;
+      --topbar-bg: rgba(13, 14, 16, 0.96);
+      --hero-bg: linear-gradient(135deg, #1E2318 0%, #15171A 100%);
+      --urgent-bg: #261611;
+      --work-bg: #271912;
+      --text: #F9FAFB;
+      --text-muted: #A6AEBC;
+      --gold: #C8FF2E;
+      --gold-dark: #0D1400;
+      --coral: #FF6B35;
+      --green: #22E584;
+      --blue: #38D9FF;
+      --purple: #D88BFF;
+    }
+
+    [data-theme="plum"] {
+      --bg: #160B1E;
+      --bg-elev: #22112E;
+      --surface: #2E183E;
+      --surface-2: #3A204E;
+      --border: #563270;
+      --topbar-bg: rgba(22, 11, 30, 0.96);
+      --hero-bg: linear-gradient(135deg, #331647 0%, #22112E 100%);
+      --urgent-bg: #351428;
+      --work-bg: #361731;
+      --text: #FAF5FF;
+      --text-muted: #CBB7DE;
+      --gold: #FF5DA2;
+      --gold-dark: #1E0210;
+      --coral: #FF8A3D;
+      --green: #34F5C5;
+      --blue: #5CD6FF;
+      --purple: #C79BFF;
+    }
+
+    [data-theme="daylight"] {
+      --bg: #F3F2EC;
+      --bg-elev: #FFFFFF;
+      --surface: #F8F8F4;
+      --surface-2: #ECEBE2;
+      --border: #1C1C1E;
+      --topbar-bg: rgba(255, 255, 255, 0.96);
+      --hero-bg: linear-gradient(135deg, #FFF7ED 0%, #FFFFFF 100%);
+      --urgent-bg: #FEF2F2;
+      --work-bg: #FFF1F2;
+      --text: #111113;
+      --text-muted: #4B5563;
+      --gold: #FF5500;
+      --gold-dark: #FFFFFF;
+      --coral: #DC2626;
+      --green: #16A34A;
+      --blue: #0284C7;
+      --purple: #7C3AED;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: 92px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* TOP HEADER */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--topbar-bg);
+      backdrop-filter: blur(8px);
+      border-bottom: 2px solid var(--gold);
+      padding: 12px 16px;
+    }
+
+    .topbar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .brand-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: var(--gold);
+      text-transform: uppercase;
+      line-height: 1.1;
+    }
+
+    .brand-sub {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .clock-pill {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      transition: transform 0.08s ease, opacity 0.15s ease, background 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-gold { background: var(--gold); color: var(--gold-dark); }
+    .btn-surface { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); }
+    .btn-green { background: var(--green); color: #052010; }
+    .btn-coral { background: var(--coral); color: #FFFFFF; }
+    .btn-blue { background: var(--blue); color: #062133; }
+    .btn-sm { padding: 6px 10px; font-size: 0.82rem; min-height: 34px; }
+
+    /* MAIN CONTAINER */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* DESKTOP NAV + MOBILE BOTTOM NAV */
+    .nav-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: var(--bg-elev);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 11px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .nav-btn.active {
+      background: var(--gold);
+      color: var(--gold-dark);
+    }
+
+    /* HERO BANNER */
+    .hero {
+      background: var(--hero-bg);
+      border: 2.5px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .day-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .badge-work { background: var(--coral); color: #fff; }
+    .badge-off { background: var(--green); color: #052010; }
+    .badge-grind { background: var(--gold); color: var(--gold-dark); }
+    .badge-pivot { background: var(--purple); color: #160A36; }
+
+    .hero-headline {
+      font-size: 1.65rem;
+      font-weight: 900;
+      line-height: 1.15;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+
+    /* REAL-TIME MODE SWITCHER */
+    .mode-switcher {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1.5px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .mode-label {
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--gold);
+    }
+
+    .mode-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mode-pill {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .mode-pill.active {
+      background: var(--gold);
+      color: var(--gold-dark);
+      border-color: var(--gold);
+    }
+
+    /* ALERT STRIPS */
+    .alert-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .alert-card {
+      background: var(--bg-elev);
+      border: 2px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .alert-card.urgent { border-color: var(--coral); background: var(--urgent-bg); }
+    .alert-card.gold { border-color: var(--gold); }
+    .alert-card.green { border-color: var(--green); }
+    .alert-card.blue { border-color: var(--blue); }
+
+    .card-kicker {
+      font-size: 0.76rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+
+    .alert-card.urgent .card-kicker { color: #FF8A8A; }
+    .alert-card.green .card-kicker { color: var(--green); }
+    .alert-card.blue .card-kicker { color: var(--blue); }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .card-body {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* SECTION CARDS */
+    .section {
+      background: var(--bg-elev);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--gold);
+    }
+
+    /* TIMELINE BLOCKS */
+    .block-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .block-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-left: 6px solid var(--gold);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .block-item.done {
+      opacity: 0.58;
+      border-left-color: var(--green);
+    }
+
+    .block-item.type-work { border-left-color: var(--coral); }
+    .block-item.type-gym { border-left-color: var(--green); }
+    .block-item.type-med { border-left-color: var(--blue); }
+    .block-item.type-cave { border-left-color: var(--purple); }
+    .block-item.type-grind { border-left-color: var(--gold); }
+
+    .block-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .check-box {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 8px;
+      border: 2.5px solid var(--gold);
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-weight: 900;
+      color: #052010;
+      margin-top: 2px;
+    }
+
+    .check-box.checked {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .block-time {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .block-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    .block-item.done .block-title {
+      text-decoration: line-through;
+    }
+
+    .block-note {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .block-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    /* GYM 3x WEEK TRACKER */
+    .gym-dots {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .gym-dot {
+      background: var(--bg);
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+      font-weight: 900;
+      font-size: 0.9rem;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .gym-dot.done {
+      background: var(--green);
+      border-color: var(--green);
+      color: #052010;
+    }
+
+    /* CHECKLIST MINI */
+    .mini-checks {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mini-chip {
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .mini-chip.highlight {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .mini-chip.checked {
+      background: var(--green);
+      border-color: var(--green);
+      color: #052010;
+      text-decoration: line-through;
+    }
+
+    /* TIMER BAR */
+    .timer-bar {
+      background: var(--surface-2);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .timer-display {
+      font-size: 1.8rem;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+    }
+
+    /* MEDS GRID */
+    .med-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+    }
+
+    .med-group {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .med-group-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .med-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-elev);
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+    }
+
+    .med-row.taken {
+      border-color: var(--green);
+      opacity: 0.72;
+    }
+
+    /* BP LOGGER */
+    .bp-form {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input, select, textarea {
+      background: var(--bg);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 2px solid var(--gold);
+      border-color: var(--gold);
+    }
+
+    .bp-input { width: 92px; text-align: center; }
+
+    /* CALENDAR */
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .cal-dow {
+      text-align: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--text-muted);
+      padding: 4px 0;
+      text-transform: uppercase;
+    }
+
+    .cal-cell {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      min-height: 74px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: pointer;
+    }
+
+    .cal-cell.empty {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+    }
+
+    .cal-cell.today {
+      border: 2.5px solid var(--gold);
+      box-shadow: 0 0 0 1px var(--gold);
+    }
+
+    .cal-cell.work-day {
+      background: var(--work-bg);
+      border-color: var(--coral);
+    }
+
+    .cal-num {
+      font-size: 0.88rem;
+      font-weight: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .cal-tag {
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 2px 5px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tag-work { background: var(--coral); color: #fff; }
+    .tag-gym { background: var(--green); color: #052010; }
+    .tag-pay { background: var(--gold); color: var(--gold-dark); }
+    .tag-bday { background: var(--purple); color: #160A36; }
+
+    /* BILLS */
+    .bill-item {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .bill-item.status-failed { border-color: var(--coral); background: var(--urgent-bg); }
+    .bill-item.status-check { border-color: var(--gold); }
+    .bill-item.paid { opacity: 0.6; border-color: var(--green); }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+    }
+
+    .pill-active { background: #1E3A5F; color: var(--blue); }
+    .pill-check { background: var(--gold); color: var(--gold-dark); }
+    .pill-failed { background: var(--coral); color: #fff; }
+    .pill-pending { background: #334155; color: #E2E8F0; }
+    .pill-cancel { background: #475569; color: #CBD5E1; text-decoration: line-through; }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 24, 0.82);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--bg-elev);
+      border: 2px solid var(--gold);
+      border-radius: var(--radius);
+      max-width: 560px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-field label {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+
+    .step-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .step-box strong { color: var(--gold); }
+
+    .hidden { display: none !important; }
+
+    .tab-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    #special-alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    #special-alerts:empty {
+      display: none;
+    }
+
+    /* SNOWFALL CANVAS & POLAR BEAR */
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 30;
+    }
+
+    .bear-card {
+      background: linear-gradient(135deg, var(--surface) 0%, var(--bg-elev) 100%);
+      border: 2px solid var(--coral);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .bear-stage {
+      width: 124px;
+      height: 124px;
+      min-width: 124px;
+      background: radial-gradient(circle at 50% 45%, #1E4D3B 0%, #0D261C 100%);
+      border: 2px solid var(--gold);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .bear-stage.cheer svg {
+      animation: bearBounce 0.6s ease;
+    }
+
+    @keyframes bearBounce {
+      0% { transform: scale(1) translateY(0); }
+      35% { transform: scale(1.1) translateY(-8px); }
+      70% { transform: scale(0.96) translateY(2px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+
+    .bear-info {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--coral) 0%, var(--gold) 50%, var(--green) 100%);
+      transition: width 0.3s ease;
+    }
+
+    .reward-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .reward-pill {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .reward-pill.unlocked {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--gold-dark);
+    }
+
+    .bear-toast {
+      position: fixed;
+      right: 16px;
+      bottom: 84px;
+      z-index: 90;
+      background: var(--bg-elev);
+      border: 2.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      transform: translateY(130%);
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+      max-width: 340px;
+    }
+
+    .bear-toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* MOBILE BOTTOM NAV */
+    @media (max-width: 640px) {
+      .hero-headline { font-size: 1.38rem; }
+      .nav-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        border-radius: 0;
+        border: none;
+        border-top: 2px solid var(--gold);
+        z-index: 50;
+        padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      }
+      .nav-btn { font-size: 0.78rem; padding: 10px 4px; }
+      .cal-cell { min-height: 58px; padding: 4px; }
+      .cal-tag { font-size: 0.62rem; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-title" id="app-brand-title">DAILY MASTERPLAN</div>
+        <div class="brand-sub" id="today-date-label">Loading...</div>
+      </div>
+      <div class="top-actions">
+        <div class="clock-pill" id="live-clock">--:--</div>
+        <button class="btn btn-surface btn-sm" id="snow-btn" onclick="toggleSnow()">Snow: On</button>
+        <button class="btn btn-surface btn-sm" id="theme-btn" onclick="cycleTheme()">Theme: Christmas</button>
+        <button class="btn btn-surface btn-sm" onclick="openSetupModal()">Auto-Open &amp; Backup</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="nav-bar" aria-label="Main navigation">
+      <button class="nav-btn active" data-tab="today" onclick="switchTab('today')">Today</button>
+      <button class="nav-btn" data-tab="meds" onclick="switchTab('meds')">Meds &amp; BP</button>
+      <button class="nav-btn" data-tab="schedule" onclick="switchTab('schedule')">Schedule</button>
+      <button class="nav-btn" data-tab="bills" onclick="switchTab('bills')">Bills</button>
+    </nav>
+
+    <!-- ===================== TODAY TAB ===================== -->
+    <section id="tab-today" class="tab-panel">
+      <!-- ONE-TIME PRIVATE SETUP CARD (SHOWN ONLY UNTIL CONFIGURED) -->
+      <div id="first-run-card" class="alert-card gold hidden">
+        <div class="card-kicker">100% PRIVATE — STAYS ONLY ON THIS DEVICE</div>
+        <div class="card-title">First time on this device? Paste your Private Setup Code below (1-time only)</div>
+        <div class="card-body">Nothing personal is stored on GitHub. Paste your setup code once here and it saves straight to your browser — no sign-in needed after this.</div>
+        <textarea id="first-run-input" rows="3" placeholder="Paste your private setup code here..." style="width:100%;"></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <button class="btn btn-gold" onclick="loadPrivateCode('first-run-input', 'first-run-msg')">Load My Private Masterplan</button>
+          <span id="first-run-msg" style="font-size:0.85rem; font-weight:800; color:var(--coral);"></span>
+        </div>
+      </div>
+
+      <!-- HERO COMMAND BANNER -->
+      <div class="hero">
+        <div class="hero-top">
+          <div>
+            <div id="hero-badge" class="day-badge badge-work">WORK NIGHT</div>
+            <h1 id="hero-headline" class="hero-headline">Loading today's plan...</h1>
+            <p id="hero-sub" class="hero-sub"></p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-gold btn-sm" onclick="openBlockModal()">+ Add Task</button>
+          </div>
+        </div>
+
+        <!-- REAL-TIME SCHEDULE SWITCHER -->
+        <div class="mode-switcher">
+          <div class="mode-label">Schedule changed last-minute? Tap to flip today in real time:</div>
+          <div class="mode-pills" id="mode-pills"></div>
+        </div>
+      </div>
+
+      <!-- FOCUS TIMER (SHOWN WHEN ACTIVE) -->
+      <div id="timer-bar" class="timer-bar hidden">
+        <div>
+          <div class="card-kicker">FOCUS TIMER RUNNING</div>
+          <div id="timer-task-name" style="font-weight:900; font-size:1.05rem;"></div>
+        </div>
+        <div class="timer-display" id="timer-display">60:00</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-gold btn-sm" id="timer-toggle-btn" onclick="toggleTimerPause()">Pause</button>
+          <button class="btn btn-coral btn-sm" onclick="stopTimer()">Stop</button>
+        </div>
+      </div>
+
+      <!-- POLAR BEAR REWARDS COMPANION -->
+      <div class="bear-card">
+        <div class="bear-stage" id="bear-stage"></div>
+        <div class="bear-info">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div>
+              <div class="card-kicker" style="color:var(--coral);">POLAR BEAR REWARDS</div>
+              <div class="card-title" id="bear-status-title">0 Snowflake Points — Check off tasks to spoil your bear!</div>
+            </div>
+            <div class="pill" style="background:var(--coral); color:#fff;" id="bear-next-pill">Next: Hot Cocoa (3 tasks)</div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" id="bear-progress-fill" style="width:0%"></div></div>
+          <div class="reward-pills" id="bear-rewards-list"></div>
+        </div>
+      </div>
+
+      <!-- SPECIAL DATE / BILLS URGENT BANNER -->
+      <div id="special-alerts"></div>
+
+      <!-- BOLD DAILY NON-NEGOTIABLES GRID -->
+      <div class="alert-grid">
+        <!-- GYM 3X WEEK -->
+        <div class="alert-card green">
+          <div class="card-kicker" id="gym-card-kicker">GYM GOAL — 3X / WEEK</div>
+          <div class="card-title" id="gym-week-title">0 / 3 Done This Week</div>
+          <div class="card-body" id="gym-card-body">Go <strong>STRAIGHT to the gym</strong> after shift. Don't stop home first.</div>
+          <div class="gym-dots" id="gym-week-dots"></div>
+        </div>
+
+        <!-- NO SODA RULE -->
+        <div class="alert-card urgent">
+          <div class="card-kicker">NO SODA AT HOME RULE</div>
+          <div class="card-title">SODA IS AT WORK ONLY</div>
+          <div class="card-body" id="soda-streak-text">Water / zero-soda at home today.</div>
+          <button class="btn btn-green btn-sm" id="soda-btn" onclick="toggleSodaWin()">Check In: Soda-Free at Home Today</button>
+        </div>
+
+        <!-- WALK TO TRAIN / WEATHER -->
+        <div class="alert-card blue">
+          <div class="card-kicker" id="transit-kicker">TRAIN WALK (~1.1 MILES)</div>
+          <div class="card-title" id="weather-title">Checking weather...</div>
+          <div class="card-body" id="weather-body">Walk to and from the station when weather is clear.</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-surface btn-sm" id="walk-toggle-btn" onclick="toggleWalkOverride()">Flip Walk / Ride</button>
+            <button class="btn btn-surface btn-sm" onclick="fetchWeather(true)">Refresh Weather</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- PACK GYM BAG ALERT (SHOWN ON WORK NIGHTS OR ALWAYS TOGGLEABLE) -->
+      <div id="gym-bag-card" class="alert-card gold">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div>
+            <div class="card-kicker">WORK NIGHT REMINDER — BEFORE YOU LEAVE</div>
+            <div class="card-title">PACK YOUR GYM BAG — NOTHING EXTRA OR BULKY + BRING YOUR LOCK!</div>
+          </div>
+          <button class="btn btn-surface btn-sm" onclick="resetBagChecks()">Reset Bag</button>
+        </div>
+        <div class="mini-checks" id="gym-bag-checks"></div>
+      </div>
+
+      <!-- TODAY'S TIMELINE -->
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">Today's Plan (Tap to Check Off or Edit)</h2>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-surface btn-sm" onclick="startQuickTimer('Focus Block 1', 60)">60m Focus 1</button>
+            <button class="btn btn-surface btn-sm" onclick="startQuickTimer('Focus Block 2', 60)">60m Focus 2</button>
+            <button class="btn btn-surface btn-sm" onclick="startQuickTimer('Office / Cave Focus', 25)">25m Cave Sprint</button>
+          </div>
+        </div>
+        <div class="block-list" id="today-blocks"></div>
+      </div>
+
+      <!-- QUICK MEDS & BP ON TODAY -->
+      <div class="section">
+        <div class="section-head">
+          <h2 class="section-title">Today's Meds &amp; Blood Pressure</h2>
+          <button class="btn btn-surface btn-sm" onclick="switchTab('meds')">Full Meds &amp; BP Log &rarr;</button>
+        </div>
+        <div id="today-meds-quick" class="mini-checks"></div>
+        <div class="bp-form" style="margin-top:4px;">
+          <strong style="color:var(--blue); font-size:0.88rem;">Quick BP Check:</strong>
+          <input type="number" id="quick-bp-sys" class="bp-input" placeholder="120" aria-label="Systolic" />
+          <span style="font-weight:900;">/</span>
+          <input type="number" id="quick-bp-dia" class="bp-input" placeholder="80" aria-label="Diastolic" />
+          <select id="quick-bp-when" aria-label="Timing">
+            <option value="Morning / Post-Shift">Morning / Post-Shift</option>
+            <option value="Before Sleep">Before Sleep</option>
+            <option value="Night Off">Night Off</option>
+          </select>
+          <button class="btn btn-blue btn-sm" onclick="logBP('quick')">Log BP</button>
+          <span id="quick-bp-last" style="font-size:0.84rem; color:var(--text-muted); font-weight:700;"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== MEDS & BP TAB ===================== -->
+    <section id="tab-meds" class="tab-panel hidden">
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Daily Medications</h2>
+            <p class="card-body" id="med-mode-hint">Check off each med as you take it. Resets automatically each day.</p>
+          </div>
+          <button class="btn btn-gold btn-sm" onclick="openMedModal()">+ Add / Edit Med</button>
+        </div>
+        <div class="med-groups" id="med-groups-container"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">Blood Pressure Reminders &amp; Log</h2>
+            <p class="card-body">Check BP: <strong>Morning after getting off shift</strong> + <strong>Before sleep</strong> + <strong>Nights off</strong>.</p>
+          </div>
+        </div>
+        <div class="bp-form">
+          <input type="number" id="tab-bp-sys" class="bp-input" placeholder="Systolic" />
+          <span style="font-weight:900;">/</span>
+          <input type="number" id="tab-bp-dia" class="bp-input" placeholder="Diastolic" />
+          <select id="tab-bp-when">
+            <option value="Morning / Post-Shift">Morning / Post-Shift</option>
+            <option value="Before Sleep">Before Sleep</option>
+            <option value="Night Off">Night Off</option>
+          </select>
+          <button class="btn btn-blue btn-sm" onclick="logBP('tab')">Save Reading</button>
+        </div>
+        <div id="bp-history-list" class="block-list"></div>
+      </div>
+    </section>
+
+    <!-- ===================== SCHEDULE TAB ===================== -->
+    <section id="tab-schedule" class="tab-panel hidden">
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" id="cal-month-title">December 2026</h2>
+            <p class="card-body">Tap any day to toggle <strong>Work Night</strong>, <strong>Gym Day</strong>, or add a note.</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-surface btn-sm" onclick="changeCalMonth(-1)">&larr; Prev</button>
+            <button class="btn btn-surface btn-sm" onclick="changeCalMonth(1)">Next &rarr;</button>
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:0.8rem; font-weight:800;">
+          <span class="cal-tag tag-work">Work Night</span>
+          <span class="cal-tag tag-gym">Gym Day</span>
+          <span class="cal-tag tag-pay">Payday</span>
+          <span class="cal-tag tag-bday">Special Date</span>
+        </div>
+        <div class="cal-grid" id="calendar-grid"></div>
+      </div>
+    </section>
+
+    <!-- ===================== BILLS TAB ===================== -->
+    <section id="tab-bills" class="tab-panel hidden">
+      <!-- CREDIT CARD PAYDOWN & SCORE REBUILD -->
+      <div class="section" style="border-color: var(--coral);">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" style="color: #FF8A8A;">Credit Card Paydown &amp; Score Rebuild</h2>
+            <p class="card-body" id="credit-rule-text"><strong>Rule:</strong> Pay all bills from Checking / Savings. Zero new charges on credit cards — pay balances down every payday.</p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-surface btn-sm" onclick="editCreditScore()">Update Score</button>
+            <button class="btn btn-gold btn-sm" onclick="openCardModal()">+ Add Card</button>
+          </div>
+        </div>
+        <div class="alert-grid" id="credit-summary-grid"></div>
+        <div id="cards-container" class="block-list"></div>
+      </div>
+
+      <div class="section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" id="bills-section-title">Bills &amp; Subscriptions</h2>
+            <p class="card-body" id="payday-banner"></p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-surface btn-sm" id="bill-filter-btn" onclick="toggleBillFilter()">Show: All Bills</button>
+            <button class="btn btn-gold btn-sm" onclick="openBillModal()">+ Add Bill</button>
+          </div>
+        </div>
+        <div id="bills-container" class="block-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- POLAR BEAR CELEBRATION TOAST -->
+  <div id="bear-toast" class="bear-toast" aria-live="polite">
+    <div id="bear-toast-svg" style="width:58px; height:58px; min-width:58px;"></div>
+    <div>
+      <div style="font-size:0.75rem; font-weight:900; color:var(--gold); text-transform:uppercase;">TASK CHECKED OFF! +10 PTS</div>
+      <div id="bear-toast-msg" style="font-size:0.9rem; font-weight:800; color:var(--text);">Your polar bear is cheering!</div>
+    </div>
+  </div>
+
+  <!-- ===================== MODALS ===================== -->
+  <!-- EDIT / ADD BLOCK MODAL -->
+  <div id="block-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="section-title" id="block-modal-title">Edit Task</h3>
+        <button class="btn btn-surface btn-sm" onclick="closeModal('block-modal')">Close</button>
+      </div>
+      <input type="hidden" id="bm-id" />
+      <div class="form-field">
+        <label>Time Label (24-hr)</label>
+        <input type="text" id="bm-time" placeholder="e.g. 07:15 or After Sleep" />
+      </div>
+      <div class="form-field">
+        <label>Title</label>
+        <input type="text" id="bm-title" placeholder="What needs to happen?" />
+      </div>
+      <div class="form-field">
+        <label>Details / Reminder Note</label>
+        <textarea id="bm-note" rows="3" placeholder="Short, clear instructions..."></textarea>
+      </div>
+      <div class="form-field">
+        <label>Category</label>
+        <select id="bm-type">
+          <option value="work">Work / Train</option>
+          <option value="gym">Gym</option>
+          <option value="grind">2-Hr Pre-Sleep Grind</option>
+          <option value="cave">Office / Cave</option>
+          <option value="med">Meds / BP / Sleep</option>
+        </select>
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px; margin-top:6px;">
+        <button class="btn btn-coral btn-sm" id="bm-delete-btn" onclick="deleteBlock()">Delete</button>
+        <button class="btn btn-gold" onclick="saveBlock()">Save Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAY EDIT MODAL (CALENDAR) -->
+  <div id="day-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="section-title" id="day-modal-title">Edit Date</h3>
+        <button class="btn btn-surface btn-sm" onclick="closeModal('day-modal')">Close</button>
+      </div>
+      <input type="hidden" id="dm-date" />
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-coral" id="dm-work-btn" onclick="toggleDayWork()">Toggle Work Night</button>
+        <button class="btn btn-green" id="dm-gym-btn" onclick="toggleDayGym()">Toggle Gym Day</button>
+      </div>
+      <div class="form-field">
+        <label>Special Note for this Date</label>
+        <input type="text" id="dm-note" placeholder="e.g. Birthday, Doctor appt..." />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn btn-gold" onclick="saveDayModal()">Save Date</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BILL EDIT MODAL -->
+  <div id="bill-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="section-title" id="bill-modal-title">Edit Bill</h3>
+        <button class="btn btn-surface btn-sm" onclick="closeModal('bill-modal')">Close</button>
+      </div>
+      <input type="hidden" id="billm-id" />
+      <div class="form-field">
+        <label>Bill / Subscription Name</label>
+        <input type="text" id="billm-name" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-field">
+          <label>Amount</label>
+          <input type="text" id="billm-amount" placeholder="$29.99/mo" />
+        </div>
+        <div class="form-field">
+          <label>Due Day / Date</label>
+          <input type="text" id="billm-due" placeholder="e.g. 11th or Dec 22" />
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-field">
+          <label>Pays From</label>
+          <input type="text" id="billm-account" placeholder="e.g. Checking, Savings, Joint" />
+        </div>
+        <div class="form-field">
+          <label>Status</label>
+          <select id="billm-status">
+            <option value="Active">Active</option>
+            <option value="Check">Check</option>
+            <option value="Payment failed">Payment failed</option>
+            <option value="Not billing yet">Not billing yet</option>
+            <option value="Cancel">Cancel</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Notes</label>
+        <textarea id="billm-note" rows="2"></textarea>
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button class="btn btn-coral btn-sm" id="billm-del-btn" onclick="deleteBill()">Delete</button>
+        <button class="btn btn-gold" onclick="saveBill()">Save Bill</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MED MODAL -->
+  <div id="med-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="section-title" id="med-modal-title">Add / Edit Medication</h3>
+        <button class="btn btn-surface btn-sm" onclick="closeModal('med-modal')">Close</button>
+      </div>
+      <input type="hidden" id="medm-id" />
+      <div class="form-field">
+        <label>Medication Name</label>
+        <input type="text" id="medm-name" placeholder="e.g. Daily Medication" />
+      </div>
+      <div class="form-field">
+        <label>Time Group</label>
+        <select id="medm-group">
+          <option value="morning">Morning / Post-Shift (Daily)</option>
+          <option value="before_work">Before Work / Afternoon</option>
+          <option value="before_bed">Before Sleep (Daily)</option>
+        </select>
+      </div>
+      <div class="form-field">
+        <label>Instructions</label>
+        <input type="text" id="medm-note" placeholder="e.g. Before work (and daily)" />
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button class="btn btn-coral btn-sm" id="medm-del-btn" onclick="deleteMed()">Delete</button>
+        <button class="btn btn-gold" onclick="saveMed()">Save Med</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREDIT CARD EDIT MODAL -->
+  <div id="card-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="section-title" id="card-modal-title">Edit Credit Card</h3>
+        <button class="btn btn-surface btn-sm" onclick="closeModal('card-modal')">Close</button>
+      </div>
+      <input type="hidden" id="cm-id" />
+      <div class="form-field">
+        <label>Card Name</label>
+        <input type="text" id="cm-name" placeholder="e.g. Visa, Mastercard..." />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-field">
+          <label>Current Balance ($)</label>
+          <input type="number" step="0.01" id="cm-balance" placeholder="0" />
+        </div>
+        <div class="form-field">
+          <label>Credit Limit ($)</label>
+          <input type="number" step="0.01" id="cm-limit" placeholder="500" />
+        </div>
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+        <div class="form-field">
+          <label>Min Payment ($)</label>
+          <input type="number" step="0.01" id="cm-min" placeholder="35" />
+        </div>
+        <div class="form-field">
+          <label>Due Day</label>
+          <input type="text" id="cm-due" placeholder="e.g. 15th" />
+        </div>
+      </div>
+      <div style="display:flex; justify-content:space-between; gap:8px;">
+        <button class="btn btn-coral btn-sm" id="cm-del-btn" onclick="deleteCard()">Delete</button>
+        <button class="btn btn-gold" onclick="saveCard()">Save Card</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTO-OPEN & BACKUP MODAL -->
+  <div id="setup-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="section-title">Open First Thing + Backup</h3>
+        <button class="btn btn-surface btn-sm" onclick="closeModal('setup-modal')">Close</button>
+      </div>
+      <div class="step-box">
+        <strong>1. iPhone — Save to Home Screen:</strong><br/>
+        Open this link in Safari &rarr; tap the <strong>Share</strong> icon &rarr; tap <strong>Add to Home Screen</strong>.
+      </div>
+      <div class="step-box">
+        <strong>2. iPhone — Auto-Open When You Wake Up:</strong><br/>
+        Open the <strong>Shortcuts</strong> app &rarr; <strong>Automation</strong> &rarr; <strong>+</strong> &rarr; <strong>Alarm</strong> (When Wake-Up stops) &rarr; Run Immediately &rarr; Action: <strong>Open URLs</strong> &rarr; paste this page's link!
+      </div>
+      <div class="step-box">
+        <strong>3. Computer — First Thing You See:</strong><br/>
+        In Chrome/Edge Settings &rarr; <strong>On startup</strong> &rarr; <strong>Open a specific page</strong> &rarr; paste this page's link. Also bookmark it on your bookmarks bar.
+      </div>
+      <div class="form-field" style="border-top:1.5px solid var(--border); padding-top:12px;">
+        <label>Load / Sync Private Setup or Backup Code</label>
+        <textarea id="modal-import-input" rows="3" placeholder="Paste your private setup code or backup code here..."></textarea>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-gold btn-sm" onclick="loadPrivateCode('modal-import-input', 'backup-msg')">Load Code</button>
+        <button class="btn btn-surface btn-sm" onclick="exportData()">Copy Backup Code</button>
+        <button class="btn btn-coral btn-sm" onclick="resetDefaults()">Clear Device Data</button>
+      </div>
+      <p id="backup-msg" style="font-size:0.84rem; color:var(--green); font-weight:700;"></p>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'daily_masterplan_private_v1';
+
+    function getLocalDateStr(d = new Date()) {
+      const yr = d.getFullYear();
+      const mo = String(d.getMonth() + 1).padStart(2, '0');
+      const da = String(d.getDate()).padStart(2, '0');
+      return `${yr}-${mo}-${da}`;
+    }
+
+    function getWeekKey(d = new Date()) {
+      const temp = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+      const day = temp.getDay(); // 0=Sun
+      temp.setDate(temp.getDate() - day);
+      return getLocalDateStr(temp);
+    }
+
+    const DEFAULT_PROFILE = {
+      appTitle: 'DAILY MASTERPLAN',
+      gymName: 'Gym',
+      bankName: 'Checking / Savings',
+      nightTrain: '17:00',
+      walkLeave: '16:30',
+      clockIn: '18:30',
+      clockOut: '07:00',
+      morningTrain: '08:00',
+      transitName: 'Train',
+      specialDate: '',
+      specialLabel: '',
+      paydayBase: '',
+      weatherLat: null,
+      weatherLon: null,
+      hour1Label: 'Hour 1 Focus Block',
+      hour2Label: 'Hour 2 Focus Block',
+      caveLabel: 'Creative & Personal Projects'
+    };
+
+    const DEFAULT_WORK_DATES = [];
+    const DEFAULT_GYM_DATES = [];
+    const DEFAULT_DATE_NOTES = {};
+    const DEFAULT_MEDS = [];
+    const DEFAULT_CARDS = [];
+    const DEFAULT_BILLS = [];
+
+    const BAG_ITEMS = [
+      { id: 'bag_lock', label: 'LOCK (Must bring!)', highlight: true },
+      { id: 'bag_clothes', label: 'Gym clothes (light only)' },
+      { id: 'bag_shoes', label: 'Sneakers' },
+      { id: 'bag_water', label: 'Water bottle' },
+      { id: 'bag_essentials', label: 'Deodorant / essentials (NO bulky extras)' }
+    ];
+
+    const MODES = [
+      { id: 'work_gym', label: 'Work Night + Gym Morning', badge: 'WORK + GYM', badgeClass: 'badge-work' },
+      { id: 'work_plain', label: 'Work Night (No Gym)', badge: 'WORK NIGHT', badgeClass: 'badge-work' },
+      { id: 'off_grind', label: 'Post-Shift Off (2-Hr Grind)', badge: '2-HR GRIND + CAVE', badgeClass: 'badge-grind' },
+      { id: 'day_off', label: 'Full Day Off (Office/Cave)', badge: 'DAY OFF — CAVE', badgeClass: 'badge-off' },
+      { id: 'pivot', label: 'Low-Energy / Pivot', badge: 'MINIMUM VIABLE DAY', badgeClass: 'badge-pivot' }
+    ];
+
+    function getTemplateBlocks(mode) {
+      const p = (state && state.profile) ? Object.assign({}, DEFAULT_PROFILE, state.profile) : DEFAULT_PROFILE;
+      const amMeds = (state && state.meds ? state.meds.filter(m => m.group === 'morning').map(m => m.name).join(' + ') : '') || 'Morning meds';
+      const workMeds = (state && state.meds ? state.meds.filter(m => m.group === 'before_work').map(m => m.name).join(' + ') : '') || 'Before-work meds';
+      const bedMeds = (state && state.meds ? state.meds.filter(m => m.group === 'before_bed').map(m => m.name).join(' + ') : '') || 'Before-sleep meds';
+
+      if (mode === 'work_gym') {
+        return [
+          { id: 't1', time: p.clockOut, title: `Clock Out -> STRAIGHT TO ${p.gymName.toUpperCase()}`, note: 'Do NOT go home first. Use your lock, hit your workout, count it toward 3x/week.', type: 'gym', done: false },
+          { id: 't2', time: 'Morning', title: 'Morning Meds + Blood Pressure Check', note: `${amMeds} + Log BP reading. No soda at home!`, type: 'med', done: false },
+          { id: 't3', time: 'Before Sleep', title: 'Before-Sleep Meds + Rest Up', note: `${bedMeds}. Protect your sleep for tonight.`, type: 'med', done: false },
+          { id: 't4', time: '16:15', title: 'Pack Gym Bag (Light + LOCK) + Before-Work Meds', note: `${workMeds}. Nothing extra or bulky — bring your lock!`, type: 'med', done: false },
+          { id: 't5', time: p.walkLeave, title: `Walk to ${p.transitName} Station (~1.1 mi) for ${p.nightTrain} Train`, note: `Walk if weather is clear; ride if weather is bad. Clock in ${p.clockIn}.`, type: 'work', done: false }
+        ];
+      }
+      if (mode === 'work_plain') {
+        return [
+          { id: 't1', time: p.clockOut, title: `Clock Out -> Catch ${p.morningTrain} Train Home`, note: 'Walk home from station (~1.1 mi) if weather is clear.', type: 'work', done: false },
+          { id: 't2', time: 'Morning', title: 'Morning Meds + Blood Pressure Check', note: `${amMeds} + Log BP. No soda at home!`, type: 'med', done: false },
+          { id: 't3', time: 'Before Sleep', title: 'Before-Sleep Meds + Sleep', note: `${bedMeds}.`, type: 'med', done: false },
+          { id: 't4', time: '16:15', title: 'Pack Gym Bag (If Gym Tomorrow) + Before-Work Meds', note: `${workMeds}. Nothing bulky + bring your lock!`, type: 'med', done: false },
+          { id: 't5', time: p.walkLeave, title: `Leave for ${p.nightTrain} Train -> Clock In ${p.clockIn}`, note: 'Walk ~1.1 mi if weather is good. Soda allowed at work only.', type: 'work', done: false }
+        ];
+      }
+      if (mode === 'off_grind') {
+        return [
+          { id: 't1', time: p.clockOut, title: 'Clock Out -> Home + Morning Meds & BP', note: `${amMeds} + BP check. No soda at home!`, type: 'med', done: false },
+          { id: 't2', time: 'Hour 1 (Before Sleep)', title: `1 HOUR: ${p.hour1Label}`, note: 'Use the 60m timer above! Stay focused and keep momentum.', type: 'grind', done: false },
+          { id: 't3', time: 'Hour 2 (Before Sleep)', title: `1 HOUR: ${p.hour2Label}`, note: 'Use the 60m timer! One focused hour before sleep.', type: 'grind', done: false },
+          { id: 't4', time: 'Before Sleep', title: 'Before-Sleep Meds + BP Check -> Sleep', note: `${bedMeds}.`, type: 'med', done: false },
+          { id: 't5', time: 'After Sleep', title: `OFFICE / CAVE: ${p.caveLabel}`, note: 'Return to your office/cave and keep creating.', type: 'cave', done: false },
+          { id: 't6', time: 'Evening (Off Night)', title: 'Daily Meds + Night Off BP Check', note: `${workMeds}. Stay soda-free at home!`, type: 'med', done: false }
+        ];
+      }
+      if (mode === 'day_off') {
+        return [
+          { id: 't1', time: 'Morning', title: 'Morning Meds + Blood Pressure Check', note: `${amMeds} + ${workMeds}.`, type: 'med', done: false },
+          { id: 't2', time: 'Block 1', title: `Gym (${p.gymName}) or 1-Hr ${p.hour1Label}`, note: 'Hit the gym if you still need a session for 3x/week.', type: 'gym', done: false },
+          { id: 't3', time: 'Block 2', title: `OFFICE / CAVE: ${p.caveLabel}`, note: 'Focused creative session in your office/cave.', type: 'cave', done: false },
+          { id: 't4', time: 'Block 3', title: `1 HOUR: ${p.hour2Label}`, note: 'Use the 60m timer for steady progress.', type: 'grind', done: false },
+          { id: 't5', time: 'Before Bed', title: 'Before-Sleep Meds + Night Off BP Check', note: `${bedMeds}. No soda at home!`, type: 'med', done: false }
+        ];
+      }
+      return [
+        { id: 't1', time: 'Priority 1', title: 'Take All Meds + Log 1 Blood Pressure Check', note: `${amMeds} | ${workMeds} | ${bedMeds}.`, type: 'med', done: false },
+        { id: 't2', time: 'Priority 2', title: 'No Soda at Home Today', note: 'Keep it simple — water only at home.', type: 'med', done: false },
+        { id: 't3', time: 'Priority 3', title: 'Pick ONE 25-Minute Win in the Office/Cave', note: `Just 25 min on ${p.caveLabel}. Then rest.`, type: 'cave', done: false }
+      ];
+    }
+
+    function defaultState() {
+      return {
+        isConfigured: false,
+        profile: { ...DEFAULT_PROFILE },
+        workDates: [...DEFAULT_WORK_DATES],
+        gymDates: [...DEFAULT_GYM_DATES],
+        dateNotes: { ...DEFAULT_DATE_NOTES },
+        meds: JSON.parse(JSON.stringify(DEFAULT_MEDS)),
+        bills: JSON.parse(JSON.stringify(DEFAULT_BILLS)),
+        cards: JSON.parse(JSON.stringify(DEFAULT_CARDS)),
+        creditScore: 'Goal',
+        creditGoal: '700',
+        bpLogs: [],
+        daily: {}, // keyed by YYYY-MM-DD
+        weeklyGym: {}, // keyed by weekKey -> [bool, bool, bool]
+        sodaStreak: 0,
+        billsPaidMonth: {}, // keyed by YYYY-MM -> { billId: true }
+        walkOverride: null,
+        theme: 'christmas',
+        snowOn: true,
+        bearPoints: 0
+      };
+    }
+
+    let state = loadState();
+    let calYear = new Date().getFullYear();
+    let calMonth = new Date().getMonth();
+    let billFilterAttention = false;
+    let weatherData = null;
+
+    // Timer state
+    let timerInterval = null;
+    let timerSecondsLeft = 0;
+    let timerPaused = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return Object.assign(defaultState(), parsed);
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function getAutoModeForDate(dateStr) {
+      const isWork = state.workDates.includes(dateStr);
+      const isGym = state.gymDates.includes(dateStr);
+      const d = new Date(dateStr + 'T12:00:00');
+      const prev = new Date(d);
+      prev.setDate(prev.getDate() - 1);
+      const prevStr = getLocalDateStr(prev);
+      const workedYesterday = state.workDates.includes(prevStr);
+
+      if (isWork) return isGym ? 'work_gym' : 'work_plain';
+      if (workedYesterday) return 'off_grind';
+      return 'day_off';
+    }
+
+    function ensureTodayData() {
+      const today = getLocalDateStr();
+      if (!state.daily[today]) {
+        const autoMode = getAutoModeForDate(today);
+        state.daily[today] = {
+          mode: autoMode,
+          blocks: getTemplateBlocks(autoMode),
+          medsTaken: {},
+          bagChecks: {},
+          sodaWin: false
+        };
+        saveState();
+      }
+      const wk = getWeekKey();
+      if (!state.weeklyGym[wk]) {
+        state.weeklyGym[wk] = [false, false, false];
+        saveState();
+      }
+      return { today, wk, day: state.daily[today] };
+    }
+
+    // Payday calculator (every 14 days from profile.paydayBase)
+    function isPayday(dateStr) {
+      const baseStr = state.profile && state.profile.paydayBase;
+      if (!baseStr) return false;
+      const base = new Date(baseStr + 'T12:00:00');
+      const target = new Date(dateStr + 'T12:00:00');
+      const diffDays = Math.round((target - base) / 86400000);
+      return diffDays % 14 === 0;
+    }
+
+    function getNextPaydayStr() {
+      const d = new Date();
+      for (let i = 0; i < 15; i++) {
+        const check = new Date(d.getFullYear(), d.getMonth(), d.getDate() + i);
+        const s = getLocalDateStr(check);
+        if (isPayday(s)) {
+          return check.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        }
+      }
+      return 'Biweekly Thursday';
+    }
+
+    // NAVIGATION
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById('tab-' + tabId).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+      renderAll();
+    }
+
+    // CLOCK (24-HR MILITARY TIME)
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('live-clock').textContent = now.toLocaleTimeString('en-GB', {
+        hour: '2-digit', minute: '2-digit', hour12: false
+      });
+      document.getElementById('today-date-label').textContent = now.toLocaleDateString('en-US', {
+        weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+      });
+    }
+
+    // RENDER TODAY
+    function renderToday() {
+      const { today, wk, day } = ensureTodayData();
+      const p = Object.assign({}, DEFAULT_PROFILE, state.profile || {});
+      const modeObj = MODES.find(m => m.id === day.mode) || MODES[0];
+
+      document.getElementById('app-brand-title').textContent = p.appTitle || 'DAILY MASTERPLAN';
+      document.title = (p.appTitle || 'DAILY MASTERPLAN') + ' — Command Center';
+      document.getElementById('first-run-card').classList.toggle('hidden', !!state.isConfigured);
+
+      document.getElementById('gym-card-kicker').textContent = `GYM GOAL — 3X / WEEK (${p.gymName.toUpperCase()})`;
+      document.getElementById('gym-card-body').innerHTML = `Clock out ${escapeHtml(p.clockOut)} &rarr; go <strong>STRAIGHT to ${escapeHtml(p.gymName)}</strong>. Don't stop home first.`;
+      document.getElementById('transit-kicker').textContent = `${p.transitName.toUpperCase()} TRAIN WALK (~1.1 MILES)`;
+      document.getElementById('weather-body').innerHTML = `Night train: <strong>${escapeHtml(p.nightTrain)}</strong> (leave ~${escapeHtml(p.walkLeave)} to walk) &bull; Morning train: <strong>${escapeHtml(p.morningTrain)}</strong>`;
+
+      // Hero
+      const badge = document.getElementById('hero-badge');
+      badge.textContent = modeObj.badge;
+      badge.className = 'day-badge ' + modeObj.badgeClass;
+
+      const headlineMap = {
+        work_gym: `WORK NIGHT — STRAIGHT TO GYM AT ${p.clockOut}`,
+        work_plain: `WORK NIGHT — ${p.nightTrain} TRAIN • ${p.clockIn} CLOCK IN`,
+        off_grind: 'OFF TODAY — 2-HR GRIND BEFORE SLEEP, THEN CAVE',
+        day_off: 'FULL DAY OFF — OFFICE / CAVE FOCUS',
+        pivot: 'LOW-ENERGY PIVOT — MEDS, NO SODA, 1 SMALL WIN'
+      };
+      document.getElementById('hero-headline').textContent = headlineMap[day.mode] || modeObj.label;
+
+      const subMap = {
+        work_gym: `Pack gym bag light + BRING YOUR LOCK. Night train ${p.nightTrain}. Clock out ${p.clockOut} -> ${p.gymName}.`,
+        work_plain: `Night train ${p.nightTrain} (walk ~1.1 mi if weather is clear). Clock out ${p.clockOut} -> ${p.morningTrain} train.`,
+        off_grind: `Before sleep: 1 hr ${p.hour1Label} + 1 hr ${p.hour2Label}. After sleep: Office/Cave.`,
+        day_off: `${p.caveLabel}. Keep it moving!`,
+        pivot: 'Zero guilt. Hit your meds, BP check, no soda at home, and one 25-minute block.'
+      };
+      document.getElementById('hero-sub').textContent = subMap[day.mode] || '';
+
+      // Mode switcher pills
+      const pillsEl = document.getElementById('mode-pills');
+      pillsEl.innerHTML = MODES.map(m => `
+        <button class="mode-pill ${m.id === day.mode ? 'active' : ''}" onclick="setTodayMode('${m.id}')">${m.label}</button>
+      `).join('');
+
+      // Special Alerts (Special Date countdown + Due/Failed Bills)
+      const alertsEl = document.getElementById('special-alerts');
+      const alertCards = [];
+      if (p.specialDate && p.specialLabel) {
+        const bdayDate = new Date(p.specialDate + 'T12:00:00');
+        const nowMid = new Date(today + 'T12:00:00');
+        const daysToBday = Math.round((bdayDate - nowMid) / 86400000);
+        if (daysToBday >= 0 && daysToBday <= 40) {
+          alertCards.push(`
+            <div class="alert-card gold">
+              <div class="card-kicker">HEADS UP — SPECIAL DATE</div>
+              <div class="card-title">${escapeHtml(p.specialLabel)} is ${p.specialDate.slice(5)} (${daysToBday === 0 ? 'TODAY!' : 'in ' + daysToBday + ' days'})</div>
+            </div>
+          `);
+        }
+      }
+
+      const todayDayNum = new Date().getDate();
+      const monthKey = today.slice(0, 7);
+      const paidMap = state.billsPaidMonth[monthKey] || {};
+      const dueSoon = state.bills.filter(b => {
+        if (paidMap[b.id]) return false;
+        if (b.status === 'Payment failed') return true;
+        if (b.dueDay && b.dueDay >= todayDayNum && b.dueDay <= todayDayNum + 4) return true;
+        return false;
+      });
+      if (dueSoon.length > 0) {
+        alertCards.push(`
+          <div class="alert-card urgent">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <div>
+                <div class="card-kicker">BILL REMINDER</div>
+                <div class="card-title">${dueSoon.map(b => `${b.name} (${b.amount} — ${b.due})`).join(' • ')}</div>
+              </div>
+              <button class="btn btn-gold btn-sm" onclick="switchTab('bills')">Open Bills</button>
+            </div>
+          </div>
+        `);
+      }
+      alertsEl.innerHTML = alertCards.join('');
+
+      // Gym 3x week tracker
+      const gymArr = state.weeklyGym[wk];
+      const doneCount = gymArr.filter(Boolean).length;
+      document.getElementById('gym-week-title').textContent = `${doneCount} / 3 Done This Week`;
+      document.getElementById('gym-week-dots').innerHTML = gymArr.map((v, idx) => `
+        <button class="gym-dot ${v ? 'done' : ''}" onclick="toggleGymDot(${idx})">
+          ${v ? '✓ ' : ''}Gym #${idx + 1}
+        </button>
+      `).join('');
+
+      // No Soda tracker
+      const sodaBtn = document.getElementById('soda-btn');
+      if (day.sodaWin) {
+        sodaBtn.textContent = '✓ Soda-Free at Home Today!';
+        sodaBtn.className = 'btn btn-green btn-sm';
+      } else {
+        sodaBtn.textContent = 'Check In: Soda-Free at Home Today';
+        sodaBtn.className = 'btn btn-gold btn-sm';
+      }
+      document.getElementById('soda-streak-text').textContent = state.sodaStreak > 0
+        ? `Current streak: ${state.sodaStreak} day${state.sodaStreak === 1 ? '' : 's'} soda-free at home.`
+        : 'Water / zero-soda at home today. Soda is at work only.';
+
+      // Pack Gym Bag Card (always visible on work nights, or collapsed/visible nicely)
+      const isWorkMode = day.mode === 'work_gym' || day.mode === 'work_plain';
+      document.getElementById('gym-bag-card').classList.toggle('hidden', !isWorkMode);
+      document.getElementById('gym-bag-checks').innerHTML = BAG_ITEMS.map(item => {
+        const checked = !!day.bagChecks[item.id];
+        return `<button class="mini-chip ${item.highlight ? 'highlight' : ''} ${checked ? 'checked' : ''}" onclick="toggleBagCheck('${item.id}')">${checked ? '✓ ' : ''}${item.label}</button>`;
+      }).join('');
+
+      // Today's Timeline Blocks
+      const blocksEl = document.getElementById('today-blocks');
+      blocksEl.innerHTML = day.blocks.map(b => `
+        <div class="block-item type-${b.type} ${b.done ? 'done' : ''}">
+          <div class="block-left">
+            <button class="check-box ${b.done ? 'checked' : ''}" onclick="toggleBlockDone('${b.id}')" aria-label="Toggle done">${b.done ? '✓' : ''}</button>
+            <div>
+              <div class="block-time">${escapeHtml(b.time)}</div>
+              <div class="block-title">${escapeHtml(b.title)}</div>
+              ${b.note ? `<div class="block-note">${escapeHtml(b.note)}</div>` : ''}
+            </div>
+          </div>
+          <div class="block-actions">
+            <button class="btn btn-surface btn-sm" onclick="openBlockModal('${b.id}')">Edit</button>
+          </div>
+        </div>
+      `).join('');
+
+      // Quick Meds on Today
+      document.getElementById('today-meds-quick').innerHTML = state.meds.map(m => {
+        const taken = !!day.medsTaken[m.id];
+        const grpLabel = m.group === 'morning' ? 'Morning' : m.group === 'before_work' ? 'Work/Daily' : 'Bed';
+        return `<button class="mini-chip ${taken ? 'checked' : ''}" onclick="toggleMedTaken('${m.id}')">${taken ? '✓ ' : ''}${escapeHtml(m.name)} (${grpLabel})</button>`;
+      }).join('');
+
+      const lastBp = state.bpLogs[0];
+      document.getElementById('quick-bp-last').textContent = lastBp
+        ? `Last: ${lastBp.sys}/${lastBp.dia} (${lastBp.when})`
+        : 'No BP logged yet today.';
+
+      renderWeatherUI();
+    }
+
+    function setTodayMode(modeId) {
+      const { day } = ensureTodayData();
+      day.mode = modeId;
+      day.blocks = getTemplateBlocks(modeId);
+      saveState();
+      renderToday();
+    }
+
+    function toggleGymDot(idx) {
+      const { wk } = ensureTodayData();
+      const nowDone = !state.weeklyGym[wk][idx];
+      state.weeklyGym[wk][idx] = nowDone;
+      saveState();
+      if (nowDone) rewardBear('Gym session crushed!');
+      renderToday();
+    }
+
+    function toggleSodaWin() {
+      const { day } = ensureTodayData();
+      day.sodaWin = !day.sodaWin;
+      state.sodaStreak = Math.max(0, state.sodaStreak + (day.sodaWin ? 1 : -1));
+      saveState();
+      if (day.sodaWin) rewardBear('Soda-free at home win!');
+      renderToday();
+    }
+
+    function toggleBagCheck(id) {
+      const { day } = ensureTodayData();
+      const nowDone = !day.bagChecks[id];
+      day.bagChecks[id] = nowDone;
+      saveState();
+      if (nowDone) rewardBear('Gym bag item packed!');
+      renderToday();
+    }
+
+    function resetBagChecks() {
+      const { day } = ensureTodayData();
+      day.bagChecks = {};
+      saveState();
+      renderToday();
+    }
+
+    function toggleBlockDone(id) {
+      const { day } = ensureTodayData();
+      const b = day.blocks.find(x => x.id === id);
+      if (b) {
+        b.done = !b.done;
+        saveState();
+        if (b.done) rewardBear(b.title);
+      }
+      renderToday();
+    }
+
+    // BLOCK MODAL
+    function openBlockModal(id = null) {
+      const { day } = ensureTodayData();
+      const b = id ? day.blocks.find(x => x.id === id) : null;
+      document.getElementById('block-modal-title').textContent = b ? 'Edit Task' : 'Add Task to Today';
+      document.getElementById('bm-id').value = b ? b.id : '';
+      document.getElementById('bm-time').value = b ? b.time : '';
+      document.getElementById('bm-title').value = b ? b.title : '';
+      document.getElementById('bm-note').value = b ? b.note : '';
+      document.getElementById('bm-type').value = b ? b.type : 'cave';
+      document.getElementById('bm-delete-btn').classList.toggle('hidden', !b);
+      document.getElementById('block-modal').classList.add('open');
+    }
+
+    function saveBlock() {
+      const { day } = ensureTodayData();
+      const id = document.getElementById('bm-id').value;
+      const time = document.getElementById('bm-time').value.trim() || 'Anytime';
+      const title = document.getElementById('bm-title').value.trim();
+      const note = document.getElementById('bm-note').value.trim();
+      const type = document.getElementById('bm-type').value;
+      if (!title) return;
+
+      if (id) {
+        const b = day.blocks.find(x => x.id === id);
+        if (b) Object.assign(b, { time, title, note, type });
+      } else {
+        day.blocks.push({ id: 'b_' + Date.now(), time, title, note, type, done: false });
+      }
+      saveState();
+      closeModal('block-modal');
+      renderToday();
+    }
+
+    function deleteBlock() {
+      const { day } = ensureTodayData();
+      const id = document.getElementById('bm-id').value;
+      day.blocks = day.blocks.filter(x => x.id !== id);
+      saveState();
+      closeModal('block-modal');
+      renderToday();
+    }
+
+    // FOCUS TIMER
+    function startQuickTimer(label, mins) {
+      clearInterval(timerInterval);
+      timerSecondsLeft = mins * 60;
+      timerPaused = false;
+      document.getElementById('timer-task-name').textContent = label;
+      document.getElementById('timer-bar').classList.remove('hidden');
+      document.getElementById('timer-toggle-btn').textContent = 'Pause';
+      updateTimerDisplay();
+      timerInterval = setInterval(() => {
+        if (timerPaused) return;
+        timerSecondsLeft--;
+        updateTimerDisplay();
+        if (timerSecondsLeft <= 0) {
+          clearInterval(timerInterval);
+          alert('Timer done: ' + label + '!');
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const m = String(Math.floor(timerSecondsLeft / 60)).padStart(2, '0');
+      const s = String(timerSecondsLeft % 60).padStart(2, '0');
+      document.getElementById('timer-display').textContent = `${m}:${s}`;
+    }
+
+    function toggleTimerPause() {
+      timerPaused = !timerPaused;
+      document.getElementById('timer-toggle-btn').textContent = timerPaused ? 'Resume' : 'Pause';
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      document.getElementById('timer-bar').classList.add('hidden');
+    }
+
+    // WEATHER FOR TRAIN WALK
+    async function fetchWeather(force = false) {
+      const p = Object.assign({}, DEFAULT_PROFILE, state.profile || {});
+      if (!p.weatherLat || !p.weatherLon) {
+        weatherData = null;
+        renderWeatherUI();
+        return;
+      }
+      try {
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.weatherLat}&longitude=${p.weatherLon}&current=temperature_2m,precipitation,weather_code,wind_speed_10m&temperature_unit=fahrenheit&wind_speed_unit=mph`);
+        const data = await res.json();
+        if (data && data.current) {
+          weatherData = {
+            temp: Math.round(data.current.temperature_2m),
+            precip: data.current.precipitation || 0,
+            wind: Math.round(data.current.wind_speed_10m || 0),
+            code: data.current.weather_code || 0
+          };
+        }
+      } catch (e) {
+        weatherData = null;
+      }
+      renderWeatherUI();
+    }
+
+    function renderWeatherUI() {
+      const titleEl = document.getElementById('weather-title');
+      if (state.walkOverride === 'walk') {
+        titleEl.textContent = 'WALK TO TRAIN (~1.1 mi) — Manual Override';
+        return;
+      }
+      if (state.walkOverride === 'ride') {
+        titleEl.textContent = 'SKIP WALK / RIDE — Manual Override';
+        return;
+      }
+      if (!weatherData) {
+        titleEl.textContent = 'WALK IF WEATHER IS CLEAR (~1.1 mi)';
+        return;
+      }
+      const badWeather = weatherData.precip > 0 || weatherData.code >= 51 || weatherData.temp < 25 || weatherData.wind > 22;
+      if (badWeather) {
+        titleEl.textContent = `SKIP WALK (${weatherData.temp}°F, rain/wind)`;
+      } else {
+        titleEl.textContent = `GOOD TO WALK! (${weatherData.temp}°F, ${weatherData.wind} mph wind)`;
+      }
+    }
+
+    function toggleWalkOverride() {
+      if (state.walkOverride === null) state.walkOverride = 'walk';
+      else if (state.walkOverride === 'walk') state.walkOverride = 'ride';
+      else state.walkOverride = null;
+      saveState();
+      renderWeatherUI();
+    }
+
+    // MEDS & BP TAB
+    function renderMeds() {
+      const { day } = ensureTodayData();
+      const groups = [
+        { key: 'morning', title: 'Morning / After Shift (Daily)' },
+        { key: 'before_work', title: 'Before Work / Afternoon' },
+        { key: 'before_bed', title: 'Before Sleep (Daily)' }
+      ];
+      document.getElementById('med-groups-container').innerHTML = groups.map(g => {
+        const meds = state.meds.filter(m => m.group === g.key);
+        return `
+          <div class="med-group">
+            <div class="med-group-title">${g.title}</div>
+            ${meds.map(m => {
+              const taken = !!day.medsTaken[m.id];
+              return `
+                <div class="med-row ${taken ? 'taken' : ''}">
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <button class="check-box ${taken ? 'checked' : ''}" onclick="toggleMedTaken('${m.id}')">${taken ? '✓' : ''}</button>
+                    <div>
+                      <div style="font-weight:900; font-size:1rem;">${escapeHtml(m.name)}</div>
+                      <div style="font-size:0.82rem; color:var(--text-muted);">${escapeHtml(m.note)}</div>
+                    </div>
+                  </div>
+                  <button class="btn btn-surface btn-sm" onclick="openMedModal('${m.id}')">Edit</button>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }).join('');
+
+      const bpEl = document.getElementById('bp-history-list');
+      if (state.bpLogs.length === 0) {
+        bpEl.innerHTML = '<div class="card-body">No readings logged yet. Enter your systolic/diastolic above.</div>';
+      } else {
+        bpEl.innerHTML = state.bpLogs.slice(0, 15).map((r, i) => `
+          <div class="block-item type-med">
+            <div>
+              <div class="block-time">${escapeHtml(r.date)} • ${escapeHtml(r.when)}</div>
+              <div class="block-title">${r.sys} / ${r.dia} mmHg</div>
+            </div>
+            <button class="btn btn-surface btn-sm" onclick="deleteBP(${i})">Remove</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function toggleMedTaken(id) {
+      const { day } = ensureTodayData();
+      const nowTaken = !day.medsTaken[id];
+      day.medsTaken[id] = nowTaken;
+      saveState();
+      if (nowTaken) rewardBear('Medication taken!');
+      renderToday();
+      renderMeds();
+    }
+
+    function logBP(prefix) {
+      const sys = parseInt(document.getElementById(prefix + '-bp-sys').value, 10);
+      const dia = parseInt(document.getElementById(prefix + '-bp-dia').value, 10);
+      const when = document.getElementById(prefix + '-bp-when').value;
+      if (!sys || !dia) return;
+      const nowStr = new Date().toLocaleString('en-GB', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
+      state.bpLogs.unshift({ sys, dia, when, date: nowStr });
+      document.getElementById(prefix + '-bp-sys').value = '';
+      document.getElementById(prefix + '-bp-dia').value = '';
+      saveState();
+      renderToday();
+      renderMeds();
+    }
+
+    function deleteBP(idx) {
+      state.bpLogs.splice(idx, 1);
+      saveState();
+      renderMeds();
+      renderToday();
+    }
+
+    function openMedModal(id = null) {
+      const m = id ? state.meds.find(x => x.id === id) : null;
+      document.getElementById('med-modal-title').textContent = m ? 'Edit Medication' : 'Add Medication';
+      document.getElementById('medm-id').value = m ? m.id : '';
+      document.getElementById('medm-name').value = m ? m.name : '';
+      document.getElementById('medm-group').value = m ? m.group : 'morning';
+      document.getElementById('medm-note').value = m ? m.note : '';
+      document.getElementById('medm-del-btn').classList.toggle('hidden', !m);
+      document.getElementById('med-modal').classList.add('open');
+    }
+
+    function saveMed() {
+      const id = document.getElementById('medm-id').value;
+      const name = document.getElementById('medm-name').value.trim();
+      const group = document.getElementById('medm-group').value;
+      const note = document.getElementById('medm-note').value.trim();
+      if (!name) return;
+      if (id) {
+        const m = state.meds.find(x => x.id === id);
+        if (m) Object.assign(m, { name, group, note });
+      } else {
+        state.meds.push({ id: 'm_' + Date.now(), name, group, note });
+      }
+      saveState();
+      closeModal('med-modal');
+      renderAll();
+    }
+
+    function deleteMed() {
+      const id = document.getElementById('medm-id').value;
+      state.meds = state.meds.filter(x => x.id !== id);
+      saveState();
+      closeModal('med-modal');
+      renderAll();
+    }
+
+    // CALENDAR / SCHEDULE TAB
+    function renderCalendar() {
+      const first = new Date(calYear, calMonth, 1);
+      const monthName = first.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+      document.getElementById('cal-month-title').textContent = monthName;
+
+      const startDow = first.getDay();
+      const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+      const todayStr = getLocalDateStr();
+
+      const dows = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      let html = dows.map(d => `<div class="cal-dow">${d}</div>`).join('');
+
+      for (let i = 0; i < startDow; i++) {
+        html += '<div class="cal-cell empty"></div>';
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const isWork = state.workDates.includes(dateStr);
+        const isGym = state.gymDates.includes(dateStr);
+        const pay = isPayday(dateStr);
+        const note = state.dateNotes[dateStr];
+        const isToday = dateStr === todayStr;
+
+        html += `
+          <div class="cal-cell ${isWork ? 'work-day' : ''} ${isToday ? 'today' : ''}" onclick="openDayModal('${dateStr}')">
+            <div class="cal-num"><span>${d}</span></div>
+            ${isWork ? '<span class="cal-tag tag-work">WORK</span>' : ''}
+            ${isGym ? '<span class="cal-tag tag-gym">GYM</span>' : ''}
+            ${pay ? '<span class="cal-tag tag-pay">PAYDAY</span>' : ''}
+            ${note ? `<span class="cal-tag tag-bday">${escapeHtml(note)}</span>` : ''}
+          </div>
+        `;
+      }
+      document.getElementById('calendar-grid').innerHTML = html;
+    }
+
+    function changeCalMonth(delta) {
+      calMonth += delta;
+      if (calMonth < 0) { calMonth = 11; calYear--; }
+      if (calMonth > 11) { calMonth = 0; calYear++; }
+      renderCalendar();
+    }
+
+    function openDayModal(dateStr) {
+      document.getElementById('dm-date').value = dateStr;
+      const d = new Date(dateStr + 'T12:00:00');
+      document.getElementById('day-modal-title').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+      document.getElementById('dm-note').value = state.dateNotes[dateStr] || '';
+      updateDayModalButtons(dateStr);
+      document.getElementById('day-modal').classList.add('open');
+    }
+
+    function updateDayModalButtons(dateStr) {
+      const isWork = state.workDates.includes(dateStr);
+      const isGym = state.gymDates.includes(dateStr);
+      document.getElementById('dm-work-btn').textContent = isWork ? '✓ Work Night (Tap to Remove)' : '+ Mark as Work Night';
+      document.getElementById('dm-gym-btn').textContent = isGym ? '✓ Gym Day (Tap to Remove)' : '+ Mark as Gym Day';
+    }
+
+    function toggleDayWork() {
+      const dateStr = document.getElementById('dm-date').value;
+      const idx = state.workDates.indexOf(dateStr);
+      if (idx >= 0) state.workDates.splice(idx, 1);
+      else state.workDates.push(dateStr);
+      saveState();
+      updateDayModalButtons(dateStr);
+      renderCalendar();
+    }
+
+    function toggleDayGym() {
+      const dateStr = document.getElementById('dm-date').value;
+      const idx = state.gymDates.indexOf(dateStr);
+      if (idx >= 0) state.gymDates.splice(idx, 1);
+      else state.gymDates.push(dateStr);
+      saveState();
+      updateDayModalButtons(dateStr);
+      renderCalendar();
+    }
+
+    function saveDayModal() {
+      const dateStr = document.getElementById('dm-date').value;
+      const note = document.getElementById('dm-note').value.trim();
+      if (note) state.dateNotes[dateStr] = note;
+      else delete state.dateNotes[dateStr];
+      saveState();
+      closeModal('day-modal');
+      renderAll();
+    }
+
+    // CREDIT CARDS & BILLS TAB
+    function renderCards() {
+      const totalBal = state.cards.reduce((s, c) => s + (Number(c.balance) || 0), 0);
+      const totalLim = state.cards.reduce((s, c) => s + (Number(c.limit) || 0), 0);
+      const utilPct = totalLim > 0 ? Math.round((totalBal / totalLim) * 100) : 0;
+      const utilClass = utilPct > 30 ? 'urgent' : utilPct > 10 ? 'gold' : 'green';
+
+      document.getElementById('credit-summary-grid').innerHTML = `
+        <div class="alert-card ${utilClass}">
+          <div class="card-kicker">TOTAL CARD DEBT</div>
+          <div class="card-title">$${totalBal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+          <div class="card-body">Utilization: <strong>${utilPct}%</strong> (Goal: under 30%, then under 10%)</div>
+        </div>
+        <div class="alert-card gold">
+          <div class="card-kicker">CREDIT SCORE GOAL</div>
+          <div class="card-title">${escapeHtml(state.creditScore)} &rarr; ${escapeHtml(state.creditGoal)}</div>
+          <div class="card-body">Pay down balances every payday (next: ${getNextPaydayStr()}) + zero new charges.</div>
+        </div>
+      `;
+
+      document.getElementById('cards-container').innerHTML = state.cards.map(c => {
+        const bal = Number(c.balance) || 0;
+        const lim = Number(c.limit) || 0;
+        const pct = lim > 0 ? Math.round((bal / lim) * 100) : 0;
+        return `
+          <div class="bill-item ${pct > 30 ? 'status-failed' : ''}">
+            <div style="flex:1; min-width:220px;">
+              <strong style="font-size:1.02rem;">${escapeHtml(c.name)}</strong>
+              <div style="font-size:0.86rem; color:var(--gold); font-weight:800; margin-top:2px;">
+                Balance: $${bal.toFixed(2)} / $${lim.toFixed(2)} (${pct}% used) &bull; Min: $${Number(c.minPay || 0).toFixed(2)} &bull; Due: ${escapeHtml(c.due)}
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button class="btn btn-green btn-sm" onclick="logCardPayment('${c.id}')">Log Payment</button>
+              <button class="btn btn-surface btn-sm" onclick="openCardModal('${c.id}')">Edit</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function editCreditScore() {
+      const cur = prompt('Current credit score:', state.creditScore);
+      if (cur !== null && cur.trim()) state.creditScore = cur.trim();
+      const goal = prompt('Target credit score:', state.creditGoal);
+      if (goal !== null && goal.trim()) state.creditGoal = goal.trim();
+      saveState();
+      renderCards();
+    }
+
+    function logCardPayment(id) {
+      const c = state.cards.find(x => x.id === id);
+      if (!c) return;
+      const amtStr = prompt(`Payment amount toward ${c.name} ($):`, c.minPay || '50');
+      const amt = parseFloat(amtStr);
+      if (!amt || amt <= 0) return;
+      c.balance = Math.max(0, (Number(c.balance) || 0) - amt);
+      saveState();
+      renderCards();
+    }
+
+    function openCardModal(id = null) {
+      const c = id ? state.cards.find(x => x.id === id) : null;
+      document.getElementById('card-modal-title').textContent = c ? 'Edit Credit Card' : 'Add Credit Card';
+      document.getElementById('cm-id').value = c ? c.id : '';
+      document.getElementById('cm-name').value = c ? c.name : '';
+      document.getElementById('cm-balance').value = c ? c.balance : '';
+      document.getElementById('cm-limit').value = c ? c.limit : '';
+      document.getElementById('cm-min').value = c ? c.minPay : '';
+      document.getElementById('cm-due').value = c ? c.due : '';
+      document.getElementById('cm-del-btn').classList.toggle('hidden', !c);
+      document.getElementById('card-modal').classList.add('open');
+    }
+
+    function saveCard() {
+      const id = document.getElementById('cm-id').value;
+      const name = document.getElementById('cm-name').value.trim();
+      if (!name) return;
+      const payload = {
+        name,
+        balance: parseFloat(document.getElementById('cm-balance').value) || 0,
+        limit: parseFloat(document.getElementById('cm-limit').value) || 0,
+        minPay: parseFloat(document.getElementById('cm-min').value) || 0,
+        due: document.getElementById('cm-due').value.trim() || 'Monthly'
+      };
+      if (id) {
+        const c = state.cards.find(x => x.id === id);
+        if (c) Object.assign(c, payload);
+      } else {
+        state.cards.push({ id: 'c_' + Date.now(), ...payload });
+      }
+      saveState();
+      closeModal('card-modal');
+      renderCards();
+    }
+
+    function deleteCard() {
+      const id = document.getElementById('cm-id').value;
+      state.cards = state.cards.filter(x => x.id !== id);
+      saveState();
+      closeModal('card-modal');
+      renderCards();
+    }
+
+    // BILLS TAB
+    function renderBills() {
+      renderCards();
+      const p = Object.assign({}, DEFAULT_PROFILE, state.profile || {});
+      document.getElementById('bills-section-title').textContent = `Bills & Subscriptions (${p.bankName})`;
+      document.getElementById('credit-rule-text').innerHTML = `<strong>Rule:</strong> All bills come out of <strong>${escapeHtml(p.bankName)}</strong>. Zero new charges on credit cards — pay balances down every payday.`;
+      document.getElementById('payday-banner').innerHTML = `Next Payday: <strong style="color:var(--gold);">${getNextPaydayStr()}</strong> (${escapeHtml(p.bankName)})`;
+      const monthKey = getLocalDateStr().slice(0, 7);
+      const paidMap = state.billsPaidMonth[monthKey] || {};
+
+      let list = [...state.bills];
+      if (billFilterAttention) {
+        list = list.filter(b => b.status === 'Payment failed' || b.status === 'Check');
+      }
+
+      document.getElementById('bill-filter-btn').textContent = billFilterAttention
+        ? 'Show: Needs Attention Only'
+        : 'Show: All Bills';
+
+      document.getElementById('bills-container').innerHTML = list.map(b => {
+        const isPaid = !!paidMap[b.id];
+        const statusCls = b.status === 'Payment failed' ? 'status-failed' : b.status === 'Check' ? 'status-check' : '';
+        const pillCls = b.status === 'Payment failed' ? 'pill-failed'
+          : b.status === 'Check' ? 'pill-check'
+          : b.status === 'Not billing yet' ? 'pill-pending'
+          : b.status === 'Cancel' ? 'pill-cancel' : 'pill-active';
+        return `
+          <div class="bill-item ${statusCls} ${isPaid ? 'paid' : ''}">
+            <div style="display:flex; align-items:flex-start; gap:12px; flex:1; min-width:220px;">
+              <button class="check-box ${isPaid ? 'checked' : ''}" onclick="toggleBillPaid('${b.id}')" title="Mark paid this month">${isPaid ? '✓' : ''}</button>
+              <div>
+                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                  <strong style="font-size:1.02rem;">${escapeHtml(b.name)}</strong>
+                  <span class="pill ${pillCls}">${escapeHtml(b.status)}</span>
+                </div>
+                <div style="font-size:0.86rem; color:var(--gold); font-weight:800; margin-top:2px;">
+                  ${escapeHtml(b.amount)} &bull; Due: ${escapeHtml(b.due)} &bull; ${escapeHtml(b.account)}
+                </div>
+                ${b.note ? `<div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(b.note)}</div>` : ''}
+              </div>
+            </div>
+            <button class="btn btn-surface btn-sm" onclick="openBillModal('${b.id}')">Edit</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleBillFilter() {
+      billFilterAttention = !billFilterAttention;
+      renderBills();
+    }
+
+    function toggleBillPaid(id) {
+      const monthKey = getLocalDateStr().slice(0, 7);
+      if (!state.billsPaidMonth[monthKey]) state.billsPaidMonth[monthKey] = {};
+      const nowPaid = !state.billsPaidMonth[monthKey][id];
+      state.billsPaidMonth[monthKey][id] = nowPaid;
+      saveState();
+      if (nowPaid) rewardBear('Bill paid!');
+      renderBills();
+      renderToday();
+    }
+
+    function openBillModal(id = null) {
+      const b = id ? state.bills.find(x => x.id === id) : null;
+      document.getElementById('bill-modal-title').textContent = b ? 'Edit Bill' : 'Add Bill';
+      document.getElementById('billm-id').value = b ? b.id : '';
+      document.getElementById('billm-name').value = b ? b.name : '';
+      document.getElementById('billm-amount').value = b ? b.amount : '';
+      document.getElementById('billm-due').value = b ? b.due : '';
+      document.getElementById('billm-account').value = b ? b.account : 'Checking';
+      document.getElementById('billm-status').value = b ? b.status : 'Active';
+      document.getElementById('billm-note').value = b ? b.note : '';
+      document.getElementById('billm-del-btn').classList.toggle('hidden', !b);
+      document.getElementById('bill-modal').classList.add('open');
+    }
+
+    function saveBill() {
+      const id = document.getElementById('billm-id').value;
+      const name = document.getElementById('billm-name').value.trim();
+      if (!name) return;
+      const due = document.getElementById('billm-due').value.trim() || 'Monthly';
+      const dayMatch = due.match(/\b(\d{1,2})(?:st|nd|rd|th)?\b/);
+      const dueDay = dayMatch ? parseInt(dayMatch[1], 10) : null;
+      const payload = {
+        name,
+        amount: document.getElementById('billm-amount').value.trim() || '$0',
+        due,
+        dueDay,
+        account: document.getElementById('billm-account').value,
+        status: document.getElementById('billm-status').value,
+        note: document.getElementById('billm-note').value.trim()
+      };
+      if (id) {
+        const b = state.bills.find(x => x.id === id);
+        if (b) Object.assign(b, payload);
+      } else {
+        state.bills.unshift({ id: 'b_' + Date.now(), ...payload });
+      }
+      saveState();
+      closeModal('bill-modal');
+      renderAll();
+    }
+
+    function deleteBill() {
+      const id = document.getElementById('billm-id').value;
+      state.bills = state.bills.filter(x => x.id !== id);
+      saveState();
+      closeModal('bill-modal');
+      renderAll();
+    }
+
+    // SETUP / BACKUP
+    function openSetupModal() {
+      document.getElementById('backup-msg').textContent = '';
+      document.getElementById('setup-modal').classList.add('open');
+    }
+
+    function exportData() {
+      const code = JSON.stringify(state);
+      navigator.clipboard.writeText(code).then(() => {
+        document.getElementById('backup-msg').textContent = 'Backup copied to clipboard! Paste it on your other device.';
+      }).catch(() => {
+        prompt('Copy this backup code:', code);
+      });
+    }
+
+    function loadPrivateCode(inputId, msgId) {
+      const raw = (document.getElementById(inputId).value || '').trim();
+      const msgEl = document.getElementById(msgId);
+      if (!raw) {
+        msgEl.textContent = 'Paste your code first.';
+        return;
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        state = Object.assign(defaultState(), parsed, { isConfigured: true });
+        // Rebuild today's blocks with loaded personal profile & schedule
+        const today = getLocalDateStr();
+        const autoMode = getAutoModeForDate(today);
+        state.daily[today] = {
+          mode: autoMode,
+          blocks: getTemplateBlocks(autoMode),
+          medsTaken: {},
+          bagChecks: {},
+          sodaWin: false
+        };
+        saveState();
+        applyTheme();
+        updateSnowBtn();
+        renderAll();
+        fetchWeather(true);
+        document.getElementById(inputId).value = '';
+        msgEl.style.color = 'var(--green)';
+        msgEl.textContent = 'Loaded! Saved privately on this device.';
+        if (inputId === 'modal-import-input') {
+          setTimeout(() => closeModal('setup-modal'), 900);
+        }
+      } catch (e) {
+        msgEl.style.color = 'var(--coral)';
+        msgEl.textContent = 'Invalid code — make sure you copied the whole thing.';
+      }
+    }
+
+    function resetDefaults() {
+      if (!confirm('Clear all saved data from this device?')) return;
+      state = defaultState();
+      saveState();
+      applyTheme();
+      renderAll();
+      closeModal('setup-modal');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function renderAll() {
+      renderBear();
+      renderToday();
+      renderMeds();
+      renderCalendar();
+      renderBills();
+    }
+
+    // POLAR BEAR SVG & REWARDS
+    const BEAR_REWARDS = [
+      { pts: 30, id: 'cocoa', label: 'Hot Cocoa Mug' },
+      { pts: 60, id: 'cane', label: 'Candy Cane' },
+      { pts: 100, id: 'tree', label: 'Mini Xmas Tree' },
+      { pts: 150, id: 'gifts', label: 'Wrapped Presents' },
+      { pts: 220, id: 'star', label: 'Golden Star Halo' }
+    ];
+
+    function getPolarBearSVG(pts) {
+      const hasCocoa = pts >= 30;
+      const hasCane = pts >= 60;
+      const hasTree = pts >= 100;
+      const hasGifts = pts >= 150;
+      const hasStar = pts >= 220;
+      return `
+        <svg viewBox="0 0 140 140" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Polar bear wearing a red and green scarf and a red hat with a white puff ball">
+          <!-- Snow ground -->
+          <ellipse cx="70" cy="128" rx="58" ry="11" fill="#E8F6F3" opacity="0.9"/>
+          ${hasStar ? `<g opacity="0.95">
+            <polygon points="70,4 73,12 81,12 75,17 77,25 70,20 63,25 65,17 59,12 67,12" fill="#FFD166"/>
+            <circle cx="26" cy="24" r="2.5" fill="#FFD166"/>
+            <circle cx="116" cy="26" r="2.5" fill="#FFD166"/>
+          </g>` : ''}
+          ${hasTree ? `<g transform="translate(96,58)">
+            <rect x="13" y="48" width="6" height="12" fill="#7C4A2D"/>
+            <polygon points="16,4 2,30 30,30" fill="#1F8A5B"/>
+            <polygon points="16,18 0,48 32,48" fill="#157347"/>
+            <circle cx="16" cy="16" r="2.5" fill="#E63946"/>
+            <circle cx="10" cy="34" r="2.5" fill="#FFD166"/>
+            <circle cx="22" cy="40" r="2.5" fill="#E63946"/>
+            <polygon points="16,0 18,4 22,4 19,7 20,11 16,8 12,11 13,7 10,4 14,4" fill="#FFD166"/>
+          </g>` : ''}
+          ${hasGifts ? `<g transform="translate(8,96)">
+            <rect x="0" y="10" width="22" height="18" rx="3" fill="#E63946"/>
+            <rect x="9" y="10" width="4" height="18" fill="#FFD166"/>
+            <rect x="0" y="17" width="22" height="4" fill="#FFD166"/>
+            <rect x="18" y="16" width="16" height="13" rx="2" fill="#2A9D8F"/>
+            <rect x="24" y="16" width="4" height="13" fill="#FFFDF9"/>
+          </g>` : ''}
+          <!-- Bear Body -->
+          <ellipse cx="66" cy="96" rx="28" ry="30" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+          <ellipse cx="66" cy="100" rx="16" ry="18" fill="#EEF2F6"/>
+          <!-- Bear Feet -->
+          <ellipse cx="50" cy="122" rx="10" ry="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+          <ellipse cx="82" cy="122" rx="10" ry="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+          <!-- Bear Arms -->
+          <ellipse cx="40" cy="92" rx="9" ry="13" transform="rotate(20 40 92)" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+          <ellipse cx="92" cy="92" rx="9" ry="13" transform="rotate(-20 92 92)" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+          <!-- Bear Ears -->
+          <circle cx="46" cy="44" r="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+          <circle cx="46" cy="44" r="4.5" fill="#F4C2C2"/>
+          <circle cx="86" cy="44" r="9" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2"/>
+          <circle cx="86" cy="44" r="4.5" fill="#F4C2C2"/>
+          <!-- Bear Head -->
+          <circle cx="66" cy="58" r="23" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+          <!-- Snout & Face -->
+          <ellipse cx="66" cy="64" rx="10" ry="7.5" fill="#EEF2F6"/>
+          <ellipse cx="66" cy="61" rx="4.5" ry="3.2" fill="#1E293B"/>
+          <path d="M62 66 Q66 70 70 66" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="56" cy="54" r="3" fill="#1E293B"/>
+          <circle cx="76" cy="54" r="3" fill="#1E293B"/>
+          <circle cx="57" cy="53" r="1" fill="#FFFFFF"/>
+          <circle cx="77" cy="53" r="1" fill="#FFFFFF"/>
+          <ellipse cx="49" cy="61" rx="4" ry="2.2" fill="#FDA4AF" opacity="0.65"/>
+          <ellipse cx="83" cy="61" rx="4" ry="2.2" fill="#FDA4AF" opacity="0.65"/>
+          <!-- RED HAT WITH WHITE PUFF BALL ON TOP -->
+          <path d="M44 45 C47 22, 85 20, 90 43 Z" fill="#D62828"/>
+          <rect x="42" y="40" width="50" height="9" rx="4.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1"/>
+          <circle cx="68" cy="21" r="7.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.2"/>
+          <!-- RED AND GREEN STRIPED SCARF -->
+          <rect x="44" y="74" width="44" height="10" rx="5" fill="#D62828"/>
+          <rect x="52" y="74" width="7" height="10" fill="#1B8A4E"/>
+          <rect x="66" y="74" width="7" height="10" fill="#1B8A4E"/>
+          <rect x="80" y="74" width="6" height="10" rx="2" fill="#1B8A4E"/>
+          <!-- Scarf tail -->
+          <rect x="74" y="81" width="10" height="22" rx="3" fill="#D62828"/>
+          <rect x="74" y="87" width="10" height="5" fill="#1B8A4E"/>
+          <rect x="74" y="96" width="10" height="4" fill="#1B8A4E"/>
+          ${hasCocoa ? `<g transform="translate(22,82)">
+            <rect x="0" y="8" width="14" height="14" rx="3" fill="#E63946"/>
+            <path d="M14 11 C19 11, 19 19, 14 19" fill="none" stroke="#E63946" stroke-width="2.5"/>
+            <rect x="2" y="8" width="10" height="3" fill="#FFFDF9"/>
+            <path d="M4 5 Q6 1 4 -1 M9 5 Q11 1 9 -1" fill="none" stroke="#FFFDF9" stroke-width="1.5" stroke-linecap="round" opacity="0.85"/>
+          </g>` : ''}
+          ${hasCane ? `<g transform="translate(94,74)">
+            <path d="M8 28 L8 10 C8 3, 18 3, 18 10" fill="none" stroke="#FFFFFF" stroke-width="4.5" stroke-linecap="round"/>
+            <path d="M8 28 L8 10 C8 3, 18 3, 18 10" fill="none" stroke="#E63946" stroke-width="4.5" stroke-dasharray="4 4" stroke-linecap="round"/>
+          </g>` : ''}
+        </svg>
+      `;
+    }
+
+    function renderBear() {
+      const pts = state.bearPoints || 0;
+      const stage = document.getElementById('bear-stage');
+      if (stage) stage.innerHTML = getPolarBearSVG(pts);
+
+      const next = BEAR_REWARDS.find(r => pts < r.pts);
+      const maxPts = BEAR_REWARDS[BEAR_REWARDS.length - 1].pts;
+      const pct = Math.min(100, Math.round((pts / maxPts) * 100));
+
+      const titleEl = document.getElementById('bear-status-title');
+      if (titleEl) {
+        titleEl.textContent = `${pts} Snowflake Points` + (next ? '' : ' — All Holiday Rewards Unlocked!');
+      }
+      const nextEl = document.getElementById('bear-next-pill');
+      if (nextEl) {
+        const tasksLeft = next ? Math.ceil((next.pts - pts) / 10) : 0;
+        nextEl.textContent = next ? `Next: ${next.label} (${tasksLeft} task${tasksLeft === 1 ? '' : 's'})` : 'Holiday Master!';
+      }
+      const fillEl = document.getElementById('bear-progress-fill');
+      if (fillEl) fillEl.style.width = pct + '%';
+
+      const listEl = document.getElementById('bear-rewards-list');
+      if (listEl) {
+        listEl.innerHTML = BEAR_REWARDS.map(r => {
+          const unlocked = pts >= r.pts;
+          return `<span class="reward-pill ${unlocked ? 'unlocked' : ''}">${unlocked ? '✓ ' : ''}${r.label} (${r.pts} pts)</span>`;
+        }).join('');
+      }
+    }
+
+    let toastTimeout = null;
+    function rewardBear(reason) {
+      const prevPts = state.bearPoints || 0;
+      state.bearPoints = prevPts + 10;
+      saveState();
+      renderBear();
+
+      const stage = document.getElementById('bear-stage');
+      if (stage) {
+        stage.classList.remove('cheer');
+        void stage.offsetWidth;
+        stage.classList.add('cheer');
+      }
+
+      const justUnlocked = BEAR_REWARDS.find(r => prevPts < r.pts && state.bearPoints >= r.pts);
+      const toast = document.getElementById('bear-toast');
+      const toastSvg = document.getElementById('bear-toast-svg');
+      const toastMsg = document.getElementById('bear-toast-msg');
+      if (toast && toastSvg && toastMsg) {
+        toastSvg.innerHTML = getPolarBearSVG(state.bearPoints);
+        toastMsg.textContent = justUnlocked
+          ? `UNLOCKED: ${justUnlocked.label} for your polar bear!`
+          : `${reason} (${state.bearPoints} pts)`;
+        toast.classList.add('show');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.remove('show'), 3200);
+      }
+    }
+
+    // GENTLE ANIMATED SNOWFALL
+    let snowAnimId = null;
+    let flakes = [];
+    function initSnow() {
+      const canvas = document.getElementById('snow-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+      resize();
+      window.addEventListener('resize', resize);
+
+      flakes = Array.from({ length: 48 }, () => ({
+        x: Math.random() * window.innerWidth,
+        y: Math.random() * window.innerHeight,
+        r: Math.random() * 2.6 + 1.1,
+        vy: Math.random() * 0.8 + 0.35,
+        vx: (Math.random() - 0.5) * 0.45,
+        o: Math.random() * 0.55 + 0.3
+      }));
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (state.snowOn) {
+          for (const f of flakes) {
+            ctx.beginPath();
+            ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 253, 250, ${f.o})`;
+            ctx.fill();
+            f.y += f.vy;
+            f.x += f.vx;
+            if (f.y > canvas.height) { f.y = -6; f.x = Math.random() * canvas.width; }
+            if (f.x > canvas.width) f.x = 0;
+            if (f.x < 0) f.x = canvas.width;
+          }
+        }
+        snowAnimId = requestAnimationFrame(draw);
+      }
+      draw();
+      updateSnowBtn();
+    }
+
+    function toggleSnow() {
+      state.snowOn = !state.snowOn;
+      saveState();
+      updateSnowBtn();
+    }
+
+    function updateSnowBtn() {
+      const btn = document.getElementById('snow-btn');
+      if (btn) btn.textContent = state.snowOn ? 'Snow: On' : 'Snow: Off';
+    }
+
+    // Close modal on backdrop click
+    document.querySelectorAll('.modal-backdrop').forEach(el => {
+      el.addEventListener('click', (e) => {
+        if (e.target === el) el.classList.remove('open');
+      });
+    });
+
+    const THEMES = [
+      { id: 'christmas', label: 'Christmas' },
+      { id: 'volt', label: 'Volt Black' },
+      { id: 'plum', label: 'Plum Punch' },
+      { id: 'daylight', label: 'Daylight' }
+    ];
+
+    function applyTheme() {
+      const t = state.theme || 'christmas';
+      document.documentElement.setAttribute('data-theme', t);
+      const found = THEMES.find(x => x.id === t) || THEMES[0];
+      const btn = document.getElementById('theme-btn');
+      if (btn) btn.textContent = 'Theme: ' + found.label;
+    }
+
+    function cycleTheme() {
+      const idx = THEMES.findIndex(x => x.id === (state.theme || 'christmas'));
+      state.theme = THEMES[(idx + 1) % THEMES.length].id;
+      saveState();
+      applyTheme();
+    }
+
+    // INIT
+    applyTheme();
+    initSnow();
+    updateClock();
+    setInterval(updateClock, 15000);
+    renderAll();
+    fetchWeather();
+  </script>
+</body>
+</html>
